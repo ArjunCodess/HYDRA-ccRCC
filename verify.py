@@ -1,0 +1,114 @@
+"""Run the offline Python verification for the cached nested benchmark audits.
+
+Run from anywhere with `python verify.py` (Python 3.10 or newer, standard library only;
+CI pins the interpreter). It hashes the cached predictions and Python sources, syntax
+checks every Python file, runs `unittest discover -s analysis/tests` and regenerates
+analysis/within_fold.py and analysis/risk_audit.py twice each, concurrently, in
+isolated temporary workspaces. Regenerated tables must match each other and the
+committed tables byte for byte after normalizing line endings. R fits are not run.
+"""
+import argparse
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+INPUT = "results/tables/nested_benchmark_predictions.csv"
+# SHA-256 of the cached predictions with CRLF normalized to LF. Update only when the
+# R benchmark is deliberately refit and the committed audit tables are regenerated.
+INPUT_SHA256 = "53fae4c4e74774b7e75aa082bf8df4b88a1aa64f9bdf5fdb930a226fd35a931e"
+SCRIPTS = ("within_fold", "risk_audit")
+TIMEOUT_SECONDS = 900
+
+parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
+parser.add_argument("--input-sha256", default=INPUT_SHA256)
+args = parser.parse_args()
+root = args.root.resolve()
+env = {
+    **os.environ,
+    "PYTHONHASHSEED": "0",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    # Dead local proxy so an accidental download fails instead of changing results.
+    "HTTP_PROXY": "http://127.0.0.1:9",
+    "HTTPS_PROXY": "http://127.0.0.1:9",
+    "ALL_PROXY": "http://127.0.0.1:9",
+}
+
+
+def fail(message):
+    raise SystemExit(f"FAIL {message}")
+
+
+def content(path):
+    return path.read_bytes().replace(b"\r\n", b"\n")
+
+
+def digest(path):
+    return hashlib.sha256(content(path)).hexdigest()
+
+
+def run(label, command, cwd):
+    result = subprocess.run(
+        command, cwd=cwd, env=env, capture_output=True, text=True, timeout=TIMEOUT_SECONDS
+    )
+    if result.returncode:
+        fail(f"{label} exited {result.returncode}\n{result.stdout}{result.stderr}")
+    return result
+
+
+def regenerate(name, attempt, scratch):
+    work = scratch / f"{name}-{attempt}"
+    shutil.copytree(root / "analysis", work / "analysis", ignore=shutil.ignore_patterns("__pycache__"))
+    (work / INPUT).parent.mkdir(parents=True)
+    shutil.copyfile(root / INPUT, work / INPUT)
+    output = work / f"results/tables/{name}.csv"
+    run(f"regeneration of {name} (run {attempt})", [sys.executable, f"analysis/{name}.py"], work)
+    if not output.is_file():
+        fail(f"{name} (run {attempt}) did not write results/tables/{name}.csv")
+    if digest(work / INPUT) != args.input_sha256:
+        fail(f"{name} (run {attempt}) modified its input predictions")
+    return content(output)
+
+
+if digest(root / INPUT) != args.input_sha256:
+    fail(f"input hash mismatch for {INPUT}: expected {args.input_sha256}, got {digest(root / INPUT)}")
+print(f"ok input {digest(root / INPUT)} {INPUT}")
+
+sources = sorted(root.glob("*.py")) + sorted(root.glob("analysis/**/*.py"))
+for source in sources:
+    print(f"ok source {digest(source)} {source.relative_to(root).as_posix()}")
+
+run(
+    "syntax check",
+    [sys.executable, "-c", "import ast, sys\nfor p in sys.argv[1:]: ast.parse(open(p, 'rb').read(), p)"]
+    + [str(source) for source in sources],
+    root,
+)
+print(f"ok syntax {len(sources)} files")
+
+tests = run("unit tests", [sys.executable, "-m", "unittest", "discover", "-s", "analysis/tests"], root)
+if "Ran 0 tests" in tests.stderr:
+    fail("unit tests discovered no tests in analysis/tests")
+print("ok unit tests " + next(line for line in tests.stderr.splitlines() if line.startswith("Ran ")))
+
+for name in SCRIPTS:
+    if not (root / f"analysis/{name}.py").is_file():
+        fail(f"missing analysis/{name}.py")
+    if not (root / f"results/tables/{name}.csv").is_file():
+        fail(f"missing committed results/tables/{name}.csv")
+with tempfile.TemporaryDirectory(prefix="hydra-verify-") as scratch:
+    with ThreadPoolExecutor(max_workers=2 * len(SCRIPTS)) as pool:
+        runs = {(name, attempt): pool.submit(regenerate, name, attempt, Path(scratch)) for name in SCRIPTS for attempt in (1, 2)}
+    for name in SCRIPTS:
+        first, second = runs[(name, 1)].result(), runs[(name, 2)].result()
+        if first != second:
+            fail(f"{name} is not deterministic: two isolated runs differ")
+        if first != content(root / f"results/tables/{name}.csv"):
+            fail(f"{name} regeneration differs from committed results/tables/{name}.csv")
+        print(f"ok regeneration {hashlib.sha256(first).hexdigest()} results/tables/{name}.csv")
+print("ok verify.py")

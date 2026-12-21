@@ -35,3 +35,7 @@ results/archive/normalization_20261004/nested_benchmark_checkpoints/
 # OS/editor
 .DS_Store
 Thumbs.db
+
+# Python bytecode
+__pycache__/
+*.py[cod]
