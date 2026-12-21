@@ -17,6 +17,8 @@ Three secondary questions ask whether survival associations agree across cohorts
 
 The current candidate definition is a reviewer-driven reanalysis. External outcomes do not enter the selection rule, but the cohorts had been inspected in earlier project versions, so the revised set is not described as prospectively frozen or blindly validated.
 
+`results/tables/source_provenance.csv` lists public source locations, and `results/tables/input_manifest.csv` records the cached files and their hashes. Original cache retrieval dates are unknown. Full R reproduction uses those local inputs and the versions in `environment/package_versions.csv`. The Python audits use the repository's saved benchmark prediction CSV and export aggregate tables.
+
 ## Differential expression and reproducibility
 
 - TCGA uses DESeq2 on raw STAR unstranded counts. Significance requires FDR below 0.05 and absolute log2 fold change of at least 1.
@@ -61,6 +63,20 @@ The current candidate definition is a reviewer-driven reanalysis. External outco
 - Matched control: one training gene at or below the median absolute residual correlation, with mean training expression closest to the HYDRA gene. If HYDRA selected none, the target is the median expression of the reproducible DEGs. Genes chosen by the other rules in that fold are excluded. Ties break by gene id.
 
 If a rule selects no gene, its prediction equals the clinical prediction. Concordance, three-year IPCW Brier score, and calibration slope use the primary definitions. Patient-bootstrap intervals resample the saved predictions and do not refit selection or redraw folds. This comparison does not replace the project 0.01 concordance criterion.
+
+## Exploratory paired prediction audits
+
+The audits use fixed stage-31 out-of-fold predictions. HYDRA, DE only, survival only, matched control, and ridge are each paired with clinical on the same patients, outcomes, and splits. The historical pooled concordance remains the benchmark estimand. Both audits were specified after the stage-31 results were known, so they are post hoc. These contrasts add no selection gates or significance tests, and ClearCode34, scored separately by stage 32, is not audited. The existing Benjamini–Hochberg screens address the screening tests and leave post-selection inference unresolved.
+
+The audits answer questions that one net change leaves open. Pooled concordance mixes same-model and cross-model pairs and reports only the balance of improved and worsened orderings. A single Brier change can hide calibration errors of opposite sign across risk groups. Pooling bias in cross-validation, reclassification relative to a baseline model, and censoring-weighted Brier scores are all established ideas. The contribution is their joint use on identical held-out patients, folds, and pairs, not a new estimator.
+
+The within-fold audit compares only patients scored by the same fitted model, so a constant shift in that model's Cox scores has no effect. It counts corrections, harms, and tie transitions, so credit gained minus credit lost equals the within-fold concordance change. It weights folds by comparable pair count and gives repeats equal weight. Its 1,000 patient bootstrap draws use seed 20260778 (`RESAMPLING$seed + 53`) and share patient weights across repeats, folds, and strategies. The pointwise intervals are conditional on the fitted models, selected genes, and splits.
+
+The absolute-risk audit uses day 1,095 and compares mean predicted risk with one minus Kaplan–Meier survival. It computes paired inverse-probability-of-censoring weighted Brier differences overall and in groups defined within each repeat by clinical predicted risk. It reports horizon support and sensitivity to weight caps. The estimates are descriptive, depend on the independent censoring assumption within the evaluated cohort or group, and reuse patients across repeats. No patient-level interval is computed for calibration gaps or group-specific Brier changes. This audit uses no random draws.
+
+After stage 31 the pipeline runs `python analysis/within_fold.py`, `python analysis/risk_audit.py --reference results/tables/nested_benchmark_repeat_metrics.csv`, and `python analysis/paired_figure.py` in that order. The last command writes the quoted numbers to `paper/paired_macros.tex` and the figure and tables to `paper/paired_audit.tex`. `python verify.py` separately checks the cached prediction hash, runs the Python unit tests, and checks deterministic table regeneration offline. The repository includes the [ranking methods](docs/WITHIN_FOLD.md), [absolute-risk methods](docs/RISK_AUDIT.md), and [verification instructions](docs/VERIFY.md).
+
+Generalization would require predefined preprocessing, endpoint, risk horizon, and clinical covariates, checks for patient overlap, and entire sites or plates held out before screening. Validation would repeat selection within training data, account for refitting uncertainty and platform mapping failures, and evaluate original and independently recalibrated risks separately in an untouched cohort with sufficient follow-up. Clinical benefit would require an agreed intervention and risk threshold and prospective evaluation.
 
 ## External survival evaluation
 
