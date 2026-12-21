@@ -29,7 +29,7 @@ complete <- vapply(seq_len(nrow(plan)), function(i) {
 write.csv(plan[!complete, ], "data/processed/frozen_benchmark_plan.csv", row.names = FALSE)
 cat(sum(complete), "matching checkpoints;", sum(!complete), "folds need fitting.\n")
 '@
-$planSource | Set-Content -LiteralPath data/processed/frozen_benchmark_plan.R -Encoding utf8
+$planSource | Set-Content -LiteralPath data/processed/frozen_benchmark_plan.R -Encoding ascii
 & $rscriptPath data/processed/frozen_benchmark_plan.R
 if ($LASTEXITCODE -ne 0) { throw 'Benchmark checkpoint planning failed.' }
 $plan = @(Import-Csv -LiteralPath data/processed/frozen_benchmark_plan.csv)
