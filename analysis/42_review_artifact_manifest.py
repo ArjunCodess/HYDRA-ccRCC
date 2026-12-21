@@ -7,11 +7,13 @@ Run from the repository root after the final analysis and manuscript build.
 import csv
 import hashlib
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path.cwd()
 DOC = ROOT / "docs/REVIEW_ARTIFACT_SOURCES.md"
 PREFIXES = {"T": "results/tables", "F": "results/figures", "P": "paper"}
+VERIFICATION_DATE = datetime.now(timezone.utc).date().isoformat()
 
 
 def expand_braces(value):
@@ -68,7 +70,7 @@ for name in ("candidate_gene_evidence_table", "strict_candidate_genes",
              "high_confidence_candidate_genes", "candidate_summary"):
     producers.setdefault(f"results/tables/{name}.csv", []).append("analysis/10_candidate_table.R")
 producers["results/tables/revision_command_log.csv"] = ["run_pipeline.ps1"]
-descriptions["run_pipeline.ps1"] = "Sequential analysis commands and their observed exit statuses."
+descriptions["run_pipeline.ps1"] = "Orchestrated analysis commands and their observed exit statuses."
 for name in ("review_artifact_sources.csv", "review_artifact_coverage.txt"):
     producers[f"results/tables/{name}"] = ["analysis/42_review_artifact_manifest.py"]
 descriptions["analysis/42_review_artifact_manifest.py"] = "Verified source map, artifact inventory, command log, input and version manifests."
@@ -82,7 +84,8 @@ maintained |= {"paper/figures/hydra_evidence_overview.pdf", "paper/main.pdf", "p
                "paper/limitations_macros.tex", "paper/limitations_table.tex",
                "paper/plate_macros.tex",
                "paper/review_candidate_table.tex", "paper/evidence_matrix.tex",
-               "paper/benchmark_table.tex", "paper/ridge_spec_table.tex",
+               "paper/benchmark_table.tex", "paper/ridge_spec_table.tex", "paper/paired_audit.tex",
+               "paper/paired_macros.tex",
                "results/tables/review_artifact_sources.csv", "results/tables/review_artifact_coverage.txt"}
 missing = sorted(maintained - set(producers))
 assert not missing, "Maintained artifacts lack a producer in the verified map: " + "; ".join(missing)
@@ -107,7 +110,7 @@ for artifact in sorted(maintained):
                      "frozen_input_inventory_sha256": sha256("results/tables/input_manifest.csv"),
                      "version_lock_sha256": sha256("environment/package_versions.csv"),
                      "configuration_sha256": sha256("analysis/00_config.R"),
-                     "verification_date": "2026-10-04",
+                     "verification_date": VERIFICATION_DATE,
                      "original_input_access_date": "unknown; see source_provenance.csv",
                      "observed_command": observed.get(producer, {}).get("command", ""),
                      "observed_exit_status": observed.get(producer, {}).get("exit_status", ""),
@@ -124,13 +127,13 @@ for row in rows:
     elif row["artifact"] == "results/tables/revision_command_log.csv":
         row["artifact_sha256"] = "append-only execution log; changes when subsequent commands complete"
 with (ROOT / "results/tables/review_artifact_sources.csv").open("w", encoding="utf-8", newline="") as stream:
-    writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+    writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
 report = (f"PASS: {len(maintained)} maintained result/manuscript artifacts have verified producers.\n"
           f"Producer edges: {len(rows)}; unmapped maintained artifacts: 0.\n"
           "Historical results/archive files are excluded. Manuscript source and claim files are maintained inputs.\n"
           "Coverage is a dependency check, not proof that all commands have completed.\n"
-          "Original input access dates remain unknown; dependency-map verification date is 2026-10-04.\n")
-(ROOT / "results/tables/review_artifact_coverage.txt").write_text(report, encoding="utf-8")
+          f"Original input access dates remain unknown. Dependency coverage checked on {VERIFICATION_DATE} UTC.\n")
+(ROOT / "results/tables/review_artifact_coverage.txt").write_text(report, encoding="utf-8", newline="\n")
 print(report, end="")
