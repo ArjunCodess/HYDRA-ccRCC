@@ -58,15 +58,18 @@ risk_from_fit <- function(fit, newdata, horizon) {
   list(lp = lp, risk = 1 - exp(-h * exp(lp)))
 }
 
-bootstrap_delta <- function(pred, lp_col, risk_col, clinical_lp, clinical_risk, horizon, draws = 1000L) {
+bootstrap_delta <- function(pred, lp_col, clinical_lp, draws = 1000L) {
   ids <- unique(pred$patient_barcode)
+  pairs <- data.frame(outcome = Surv(pred$os_time, pred$os_event),
+                      score = pred[[lp_col]], clinical = pred[[clinical_lp]])
+  patient_index <- match(pred$patient_barcode, ids)
   deltas <- vapply(seq_len(draws), function(i) {
     sampled <- sample(ids, length(ids), replace = TRUE)
     weights <- as.integer(table(factor(sampled, levels = ids)))
-    x <- pred[rep(seq_len(nrow(pred)), weights[match(pred$patient_barcode, ids)]), , drop = FALSE]
-    sig <- score_block(x, lp_col, risk_col, horizon)
-    clin <- score_block(x, clinical_lp, clinical_risk, horizon)
-    unname(sig["c_index"] - clin["c_index"])
+    draw <- pairs[rep(seq_len(nrow(pairs)), weights[patient_index]), , drop = FALSE]
+    sig <- concordance(outcome ~ score, data = draw, reverse = TRUE)$concordance
+    clin <- concordance(outcome ~ clinical, data = draw, reverse = TRUE)$concordance
+    unname(sig - clin)
   }, numeric(1))
   quantile(deltas, c(0.025, 0.975))
 }
@@ -159,7 +162,7 @@ repeat_metrics <- pred |>
   }) |>
   ungroup()
 set.seed(RESAMPLING$seed + 32L)
-ci <- bootstrap_delta(pred, "score_lp", "score_risk3", "clinical_lp", "clinical_risk3", 1095)
+ci <- bootstrap_delta(pred, "score_lp", "clinical_lp")
 tcga_row <- tibble(
   cohort = "TCGA-KIRC", arm = "clinical_plus_clearcode34", evaluation = "nested",
   n = n_distinct(pred$patient_barcode), events = NA_real_,
@@ -249,10 +252,10 @@ em_rows <- bind_rows(lapply(names(arms), function(arm) {
     delta <- 0
   } else {
     joined <- pred_arm |>
-      transmute(patient_barcode, os_time, os_event, score_lp = lp, score_risk = risk) |>
-      inner_join(clinical_pred |> transmute(patient_barcode, clinical_lp = lp, clinical_risk = risk),
+      transmute(patient_barcode, os_time, os_event, score_lp = lp) |>
+      inner_join(clinical_pred |> transmute(patient_barcode, clinical_lp = lp),
                  by = "patient_barcode")
-    ci <- bootstrap_delta(joined, "score_lp", "score_risk", "clinical_lp", "clinical_risk", 36)
+    ci <- bootstrap_delta(joined, "score_lp", "clinical_lp")
     delta <- unname(point["c_index"] - base["c_index"])
   }
   tibble(cohort = "E-MTAB-1980", arm = arm, evaluation = "in_sample_previously_inspected",
