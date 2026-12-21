@@ -24,6 +24,21 @@ function Find-Rscript {
   throw "Rscript.exe was not found. Install R for Windows or add Rscript to PATH."
 }
 
+function Invoke-PythonStep {
+  param(
+    [string]$Step,
+    [string[]]$StepArgs = @()
+  )
+
+  Write-Host ""
+  Write-Host "==> $Step"
+  & python $Step @StepArgs
+  $exitCode = $LASTEXITCODE
+  [pscustomobject]@{command = "python $Step $($StepArgs -join ' ')".Trim(); exit_status = $exitCode; completed_utc = [DateTime]::UtcNow.ToString('o')} |
+    Export-Csv -LiteralPath "results/tables/revision_command_log.csv" -Append -NoTypeInformation
+  if ($exitCode -ne 0) { throw "Pipeline step failed: $Step" }
+}
+
 function Invoke-RStep {
   param(
     [string]$RscriptPath,
@@ -62,27 +77,6 @@ function Invoke-RStep {
 
   if ($exitCode -ne 0) {
     throw "Pipeline step failed: $Step"
-  }
-  if ($Step -eq "analysis/40_review_figures.R") {
-    & python analysis/45_evidence_overview.py
-    $overviewExit = $LASTEXITCODE
-    [pscustomobject]@{command = "python analysis/45_evidence_overview.py"; exit_status = $overviewExit; completed_utc = [DateTime]::UtcNow.ToString("o")} |
-      Export-Csv -LiteralPath "results/tables/revision_command_log.csv" -Append -NoTypeInformation
-    if ($overviewExit -ne 0) { throw "Overview figure export failed." }
-  }
-  if ($Step -eq "analysis/tests/test_candidate_ledger.R") {
-    & python analysis/41_review_claim_audit.py
-    $claimExit = $LASTEXITCODE
-    [pscustomobject]@{command = "python analysis/41_review_claim_audit.py"; exit_status = $claimExit; completed_utc = [DateTime]::UtcNow.ToString("o")} |
-      Export-Csv -LiteralPath "results/tables/revision_command_log.csv" -Append -NoTypeInformation
-    if ($claimExit -ne 0) { throw "Manuscript claim audit failed." }
-  }
-  if ($Step -eq "analysis/27_audit_figures.R") {
-    & python analysis/42_review_artifact_manifest.py
-    $artifactExit = $LASTEXITCODE
-    [pscustomobject]@{command = "python analysis/42_review_artifact_manifest.py"; exit_status = $artifactExit; completed_utc = [DateTime]::UtcNow.ToString("o")} |
-      Export-Csv -LiteralPath "results/tables/revision_command_log.csv" -Append -NoTypeInformation
-    if ($artifactExit -ne 0) { throw "Artifact source audit failed." }
   }
 }
 
@@ -177,6 +171,9 @@ $steps += @(
   "analysis/28_null_summary.R",
   "analysis/33_survival_permutation_null.R",
   "analysis/31_nested_selection_benchmark.R",
+  "analysis/within_fold.py",
+  "analysis/risk_audit.py",
+  "analysis/paired_figure.py",
   "analysis/48_normalization_report.R",
   "analysis/32_published_signature_benchmark.R",
   "analysis/34_evidence_display.R",
@@ -192,10 +189,13 @@ $steps += @(
   "analysis/tests/test_plate_sensitivity.R",
   "analysis/39_candidate_ledger.R",
   "analysis/40_review_figures.R",
+  "analysis/45_evidence_overview.py",
   "analysis/30_update_readme.R",
   "analysis/tests/test_candidate_ledger.R",
+  "analysis/41_review_claim_audit.py",
   "analysis/09_figures_tcga.R",
   "analysis/27_audit_figures.R",
+  "analysis/42_review_artifact_manifest.py",
   "analysis/18_write_manifest.R",
   "analysis/12_validate_outputs.R"
 )
@@ -213,6 +213,10 @@ foreach ($step in $steps) {
   } elseif ($step -eq "analysis/31_nested_selection_benchmark.R") {
     & (Join-Path (Get-Location) "rebuild_prediction.ps1") -Workers 1 -RscriptPath $rscript
     if (-not $?) { throw "Per-fold benchmark rebuild failed." }
+  } elseif ($step -eq "analysis/risk_audit.py") {
+    Invoke-PythonStep -Step $step -StepArgs @("--reference", "results/tables/nested_benchmark_repeat_metrics.csv")
+  } elseif ($step.EndsWith(".py")) {
+    Invoke-PythonStep -Step $step
   } else {
     Invoke-RStep -RscriptPath $rscript -Step $step
   }
