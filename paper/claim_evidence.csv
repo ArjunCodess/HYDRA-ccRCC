@@ -10,7 +10,7 @@ B1,prediction,conditional bootstrap support,results/tables/candidate_cox_bootstr
 P1,abstract and prediction,primary nested increment and failed criterion,results/tables/nested_cv_summary.csv;results/tables/nested_cv_patient_bootstrap.csv,conditional saved-prediction uncertainty
 P2,prediction,variable top-gene identity,results/tables/nested_gene_selection_frequency.csv;results/tables/nested_cv_folds.csv,50 training folds
 P3,procedure comparison,equal-size DE-only versus complete lists,results/tables/funnel_external_summary.csv;results/tables/funnel_matched_lists.csv,22 requested genes and differing mapping denominators
-P4,procedure comparison,nested one-gene and ridge comparators,results/tables/nested_benchmark_summary.csv;results/tables/published_signature_summary.csv,within-TCGA exploratory comparison
+P4,procedure comparison,nested one-gene and ridge comparators,results/tables/nested_benchmark_summary.csv;results/tables/published_signature_summary.csv;analysis/32_published_signature_benchmark.R,within-TCGA exploratory comparison; ClearCode34 interval ranks all repeats together unlike the other arms
 C1,composition,purity retention and six marker losses,results/tables/candidate_direct_tumor_purity_sensitivity.csv;results/tables/candidate_clinical_composition_sensitivity.csv,noncausal bulk adjustments
 C2,composition,normal-tissue cell-source cautions,results/tables/hpa_candidate_cell_source_summary.csv,not ccRCC tumor single-cell evidence
 V1,limitations,complete-case exclusions,results/tables/nested_cohort_exclusions.csv,missingness not modeled
@@ -19,6 +19,7 @@ V3,limitations,zero SVA and no TCGA batch covariate,results/tables/gse40435_samp
 V4,limitations,overlap and optimism boundaries,docs/REVIEW_VALIDATION.md;analysis/22_nested_cv.R;analysis/functions/nested_benchmark.R,documented limitations
 T1,supplement,no treatment interaction survives BH,results/tables/checkmate025_candidate_treatment_interactions.csv,post hoc inspected RNA subset
 R1,related work,REMARK and selection-aware validation,docs/REVIEW_SOURCE_VERIFICATION.md,verified primary sources
+R2,related work and supplement,precedents for same-round comparison reclassification and censoring-weighted Brier scores,docs/REVIEW_SOURCE_VERIFICATION.md,known principles applied jointly; no new estimator or priority claimed
 D1,declarations,author name funding and conflicts,docs/REVIEW_VALIDATION.md,human supplied facts
 L1,cohort results and supplement,harmonized cohort adjustment support,results/tables/limitations_harmonized_cox.csv;results/tables/limitations_covariate_availability.csv,post hoc fixed-shortlist models with 23-hypothesis BH families
 L2,limitations and supplement,completion scenarios and collection-site sensitivity,results/tables/limitations_missing_covariate_scenarios.csv;results/tables/limitations_missing_covariate_summary.csv;results/tables/limitations_source_site_cox.csv;results/tables/limitations_source_site_strata.csv,not multiple imputation or technical batch correction
@@ -26,3 +27,7 @@ L3,supplement,cohort-standardized coefficient heterogeneity,results/tables/limit
 L4,limitations and supplement,literal accession overlap screen,results/tables/limitations_accession_overlap.csv,disjoint identifiers cannot establish patient independence
 L5,prediction and supplement,held-out normalization correction,results/tables/normalization_primary_correction_audit.csv;analysis/functions/frozen_normalization.R;analysis/tests/test_frozen_normalization.R,original predictions reproduced and training unchanged
 L6,limitations and supplement,plate-adjusted and mixed-plate tissue contrasts,results/tables/limitations_plate_coverage.csv;results/tables/limitations_plate_de_candidates.csv;results/tables/limitations_plate_de_summary.csv,technical-processing proxy and changed sampled population; shortlist remains fixed
+A1,abstract prediction and supplement,within-fold ranking changes and pair corrections harms and reordering versus clinical,results/tables/within_fold.csv;analysis/within_fold.py;docs/WITHIN_FOLD.md,exploratory same-model pairs; conditional pointwise intervals omit refitting
+A2,prediction and supplement,pooled versus within-fold comparison,results/tables/within_fold.csv;results/tables/nested_benchmark_summary.csv;analysis/paired_figure.py,different pair sets; differences not attributable to offsets alone
+A3,prediction and supplement,three-year calibration gaps and Brier changes by clinical risk group,results/tables/risk_audit.csv;results/tables/nested_benchmark_summary.csv;analysis/risk_audit.py;docs/RISK_AUDIT.md,descriptive repeat means; no group-specific patient intervals or clinical thresholds
+A4,supplement,censoring support and weight-cap sensitivity,results/tables/risk_audit.csv;docs/RISK_AUDIT.md,tests large weights only; independent censoring remains assumed

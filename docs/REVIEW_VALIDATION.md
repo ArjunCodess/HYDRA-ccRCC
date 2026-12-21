@@ -1,6 +1,6 @@
 # Revision validation
 
-Status: the 2026-10-04 limitation extension has completed all 50 corrected benchmark fits, both 200-iteration null audits, both plate sensitivity models, derived artifact regeneration, manuscript compilation, and PDF inspection. Final consistency checks passed. Changes are committed in small groups before the authorized plain push. The execution CSV preserves every observed failure, interruption, retry, and success; partial checkpoints never establish completion.
+The 2026-12-21 release validation passed using cached model fits. It covers the paired prediction audits, the rebuilt manuscript, and the refreshed artifact manifests. The execution CSV records the fitting history and the cached replay, including interruptions and retries.
 
 ## Preserved submission and scope
 
@@ -36,10 +36,13 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | --- | --- |
 | `HYDRA_REPEAT_IDS=1,2,3,4,5,6,7,8,9,10 Rscript analysis/31_nested_selection_benchmark.R` | 1 |
 | `HYDRA_REPEAT_IDS=1,3,5,7,9 Rscript analysis/31_nested_selection_benchmark.R` | -1 |
+| `LC_ALL=C run_pipeline.ps1 -SkipInstall -StartAt analysis/32_published_signature_benchmark.R` | 1 |
 | `R_ENABLE_JIT=0 HYDRA_NULL_SIMS=0 Rscript analysis/22_nested_cv.R` | 0 |
 | `R_ENABLE_JIT=0 HYDRA_NULL_SIMS=0 Rscript analysis/28_null_summary.R` | 0 |
 | `R_ENABLE_JIT=0 HYDRA_NULL_SIMS=0 Rscript analysis/33_survival_permutation_null.R` | 0 |
 | `R_ENABLE_JIT=0 HYDRA_NULL_SIMS=0 Rscript analysis/50_clinical_null_refits.R` | 0 |
+| `R_ENABLE_JIT=0 Rscript analysis/00_check_environment.R` | 0 |
+| `R_ENABLE_JIT=0 Rscript analysis/00_verify_inputs.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/09_figures_tcga.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/12_validate_outputs.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/18_write_manifest.R` | 0 |
@@ -48,8 +51,11 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | `R_ENABLE_JIT=0 Rscript analysis/25_paper_numbers.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/26_acceptance_report.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/27_audit_figures.R` | 0 |
+| `R_ENABLE_JIT=0 Rscript analysis/28_null_summary.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/30_update_readme.R` | 0 |
-| `R_ENABLE_JIT=0 Rscript analysis/32_published_signature_benchmark.R` | 0 |
+| `R_ENABLE_JIT=0 Rscript analysis/31_nested_selection_benchmark.R` | 0, 1 |
+| `R_ENABLE_JIT=0 Rscript analysis/32_published_signature_benchmark.R` | 0, 1 |
+| `R_ENABLE_JIT=0 Rscript analysis/33_survival_permutation_null.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/34_evidence_display.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/37_central_results.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/38_presentation_figures.R` | 0 |
@@ -58,8 +64,13 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | `R_ENABLE_JIT=0 Rscript analysis/46_limitations_sensitivity.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/48_normalization_report.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/49_plate_de_sensitivity.R` | 0 |
+| `R_ENABLE_JIT=0 Rscript analysis/50_clinical_null_refits.R` | 0, 1 |
 | `R_ENABLE_JIT=0 Rscript analysis/tests/test_candidate_ledger.R` | 0 |
+| `R_ENABLE_JIT=0 Rscript analysis/tests/test_frozen_normalization.R` | 0 |
+| `R_ENABLE_JIT=0 Rscript analysis/tests/test_identity_and_endpoints.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/tests/test_limitations_sensitivity.R` | 0 |
+| `R_ENABLE_JIT=0 Rscript analysis/tests/test_nested_benchmark.R` | 0 |
+| `R_ENABLE_JIT=0 Rscript analysis/tests/test_null_checkpointing.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/tests/test_plate_sensitivity.R` | 0 |
 | `R_GC_MEM_GROW unset; R_ENABLE_JIT=0 Rscript analysis/31_nested_selection_benchmark.R` | 0 |
 | `R_GC_MEM_GROW unset; R_ENABLE_JIT=0 Rscript analysis/49_plate_de_sensitivity.R` | 0 |
@@ -109,7 +120,7 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | `Rscript analysis/15_cox_bootstrap_uncertainty.R` | 0 |
 | `Rscript analysis/16_cv_clinical_increment.R` | 0 |
 | `Rscript analysis/17_hpa_cell_source.R` | 0 |
-| `Rscript analysis/18_write_manifest.R` | 0 |
+| `Rscript analysis/18_write_manifest.R` | 0, 1 |
 | `Rscript analysis/19_direct_tumor_purity.R` | 0 |
 | `Rscript analysis/20_tracerx_multiregion_transportability.R` | 0, 1 |
 | `Rscript analysis/21_checkmate025_treatment_interaction.R` | 0 |
@@ -161,6 +172,7 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | `benchmark worker 1 intentionally stopped to run conservatively while plate sensitivity completes; saved folds retained` | -1 |
 | `benchmark workers 2 and 3 intentionally stopped after C-drive paging pressure; completed folds retained` | -1 |
 | `benchmark workers intentionally stopped to repartition four workers; completed folds retained` | -1 |
+| `bibtex.EXE main [bibliography]` | 0 |
 | `bibtex.exe main [bibliography]` | 0 |
 | `build_paper.ps1` | 0 |
 | `build_paper.ps1 [final layout gate]` | 1 |
@@ -172,6 +184,9 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | `git diff --check` | 0 |
 | `git fsck --full --no-dangling` | 0 |
 | `pdflatex --version; bibtex --version (existing user cache enabled)` | 0 |
+| `pdflatex.EXE -interaction=nonstopmode -halt-on-error main.tex [final pass]` | 0 |
+| `pdflatex.EXE -interaction=nonstopmode -halt-on-error main.tex [first pass]` | 0 |
+| `pdflatex.EXE -interaction=nonstopmode -halt-on-error main.tex [second pass]` | 0 |
 | `pdflatex.exe -interaction=nonstopmode -halt-on-error main.tex [final pass]` | 0, 1 |
 | `pdflatex.exe -interaction=nonstopmode -halt-on-error main.tex [first pass]` | 0 |
 | `pdflatex.exe -interaction=nonstopmode -halt-on-error main.tex [second pass]` | 0 |
@@ -185,17 +200,25 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | `python - [final artifact and producer SHA-256 verification]` | 0 |
 | `python analysis/41_review_claim_audit.py` | 0 |
 | `python analysis/42_review_artifact_manifest.py` | 0, 1 |
+| `python analysis/43_review_pdf_audit.py` | 0 |
 | `python analysis/45_evidence_overview.py` | 0, 1 |
 | `python analysis/45_evidence_overview.py [deterministic regeneration SHA-256 check]` | 0 |
+| `python analysis/paired_figure.py` | 0 |
+| `python analysis/risk_audit.py --reference results/tables/nested_benchmark_repeat_metrics.csv` | 0 |
+| `python analysis/within_fold.py` | 0 |
 | `python inline artifact/producer/source-map/input-inventory SHA-256 verification` | 0 |
+| `python verify.py` | 0 |
+| `python.EXE analysis/45_evidence_overview.py [overview export]` | 0 |
 | `python.exe analysis/45_evidence_overview.py [overview export]` | 0 |
 | `rebuild_prediction.ps1 -Workers 1 (R_GC_MEM_GROW=0 worker stopped at 35 folds to switch to per-fold processes)` | 1 |
 | `rebuild_prediction.ps1 -Workers 1 (default-GC worker stopped to restart with R_GC_MEM_GROW=0)` | 1 |
 | `rebuild_prediction.ps1 -Workers 1 (intentionally stopped for C-drive storage)` | 1 |
 | `rebuild_prediction.ps1 -Workers 1 (resumed; intentionally stopped at 30 folds for C-drive storage)` | 1 |
 | `run_pipeline.ps1 (SkipInstall=True; ForceDownload=False; NestedWorkers=1; StartAt=analysis/18_write_manifest.R)` | 0 |
+| `run_pipeline.ps1 (SkipInstall=True; ForceDownload=False; NestedWorkers=1; StartAt=analysis/31_nested_selection_benchmark.R)` | 0 |
 | `run_pipeline.ps1 (SkipInstall=True; ForceDownload=False; NestedWorkers=1; StartAt=analysis/34_evidence_display.R)` | 0 |
 | `run_pipeline.ps1 (SkipInstall=True; ForceDownload=False; NestedWorkers=1; StartAt=analysis/46_limitations_sensitivity.R)` | 0 |
+| `run_pipeline.ps1 -SkipInstall -StartAt analysis/within_fold.py` | 1 |
 
 ## Author confirmation record
 
@@ -280,3 +303,19 @@ The final author-image run regenerated derived outputs from stage 34 through sta
 The author supplied a new SVG with corrected benchmark labels, the HYDRA interval, unadjusted external-direction wording, and the joint-ridge conclusion. This supplied artwork is used directly as the first README image and converted to PDF for Figure 1. No diagram is generated or redesigned. Earlier artwork warnings describe superseded versions. The caption and README no longer label current values as pre-correction.
 
 The new-artwork build passed, and page 2 was rendered and visually checked with no clipping. Claim and PDF audits passed. The first stage-48 attempt rejected the local normalization helper because Git had converted LF to CRLF; its LF bytes exactly matched the saved MD5. Restoring those line endings made the signature check pass without changing code, checkpoint metadata, fitted models, or results.
+
+## Paired prediction audits, 2026-12-21
+
+This check covered the within-fold ranking and three-year absolute-risk audits, their supplementary display, and `verify.py`. The environment lock (258 packages), input checksums (638 files), and all seven R test files passed under R 4.6.1. Earlier offline runs on Windows under Python 3.10, 3.11, 3.12.7, and 3.14 passed with byte-identical audit tables. The final verifier used Python 3.14. Targeted Ruff checks covered the Python audits, their tests, and the verifier. `uvx --offline mypy analysis/within_fold.py analysis/risk_audit.py analysis/paired_figure.py verify.py` passed. The CI workflow itself has not run.
+
+The cached replay resumed at stage 22. It reused the 50 primary folds, 200 clinical-null iterations, and 200 permutations, then stopped during benchmark aggregation with a locked `component` binding while two runs overlapped. The separate benchmark rebuild had already passed with all 50 matching checkpoints. The later replay used `LC_ALL=C` and `run_pipeline.ps1 -SkipInstall -StartAt analysis/31_nested_selection_benchmark.R`. It again matched all 50 benchmark checkpoints and recomputed the aggregate results. With about 1.3 GB free at the start of this retry, the run used the cached inputs and skipped the earlier downloads and primary DESeq2 fits.
+
+The scripts for stages 49 and 50 had been checked out with CRLF line endings, so their checkpoint signatures did not match. Restoring the committed LF bytes made both match without changing code or checkpoint metadata. The first stage-50 attempt stopped while loading an R package that reported a corrupt lazy-load database. Two full reads of that package found no error, and the retry passed. The cause is unknown.
+
+Two attempts at stage 32, including a C-locale retry, stopped on a locked `x` binding inside the survival concordance calculation during the ClearCode34 bootstrap. Stage 32 now calculates the concordance difference directly on each paired draw. The old loop also calculated Brier scores and fitted calibration models whose results it discarded. A seeded synthetic comparison reproduced the prior bootstrap interval and final RNG state exactly. Stage 32 passed in the resumed wrapper, and its published-signature summary and ClearCode34 tables matched the saved copies. The execution log preserves the failed attempts and retries.
+
+The resumed wrapper reached stage 12 with exit 0 and reused both verified plate fits. All nine replayed benchmark and ClearCode34 tables matched the tracked bytes after line-ending normalization. `python verify.py` passed all 40 tests and regenerated both paired tables byte for byte after the replay. Stage 41 linked all four paired claims to their evidence and records `verify.py` as their numerical check. Stage 42 covered all three paired outputs. Stage 18 included the new scripts, tests, documentation, audit outputs, and CI workflow among its 312 checksummed files. Stage 12 validated the numerical and artifact checks.
+
+The final release reused the cached fits. Ruff passed for the paired audit scripts, tests, and verifier. Mypy passed on the four audit and verification entry points. The verifier passed all 40 tests and regenerated both paired CSVs byte for byte. The paired display generator refreshed the LaTeX figure, tables, and 41 macros.
+
+The final 27-page PDF passed compilation and the text audit, including the revised AI disclosure, paired ranking intervals, both paired tables, and all 23 priority genes. All pages were inspected as thumbnails, with pages 2 and 18 through 20 also inspected at reading size. The review claim and artifact audits were refreshed against this build, followed by the checksummed run manifest and output validation. The artifact inventory includes both paired LaTeX files.

@@ -26,7 +26,7 @@ for command, codes in sorted(statuses.items()):
     command_table.append(f"| `{command}` | {', '.join(map(str, sorted(codes)))} |")
 updated_validation = validation[:table_start] + "\n".join(command_table) + "\n" + validation[table_end:]
 if updated_validation != validation:
-    validation_path.write_text(updated_validation, encoding="utf-8")
+    validation_path.write_text(updated_validation, encoding="utf-8", newline="\n")
 main = (root / "paper/main.tex").read_text(encoding="utf-8")
 supplement = (root / "paper/supplement.tex").read_text(encoding="utf-8")
 all_text = main + "\n" + supplement
@@ -71,14 +71,18 @@ with (root / "paper/claim_evidence.csv").open(encoding="utf-8", newline="") as s
     claims = list(csv.DictReader(stream))
 assert len({c["claim_id"] for c in claims}) == len(claims)
 for claim in claims:
+    if claim["claim_id"] in {"A1", "A2", "A3", "A4"}:
+        audit_check = "paired audit checks in verify.py"
+    else:
+        audit_check = "numerical assertions in test_candidate_ledger.R"
     for source in claim["evidence"].split(";"):
         path = root / source
         assert path.is_file(), f"Missing claim evidence: {source}"
         rows.append({**claim, "source": source, "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                     "audit_status": "linked; numerical assertions in test_candidate_ledger.R; interpretive claims reviewed manually"})
+                     "audit_status": f"linked; {audit_check}; interpretive claims reviewed manually"})
 output = root / "results/tables/claim_evidence_ledger.csv"
 with output.open("w", encoding="utf-8", newline="") as stream:
-    writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+    writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
 
@@ -97,6 +101,6 @@ assert lengths and max(lengths) <= 65, f"Sentence exceeds readability ceiling: {
 report = [f"Main prose sentence count: {len(lengths)}", f"Mean words per sentence: {sum(lengths)/len(lengths):.1f}",
           f"Longest sentence: {max(lengths)} words", "Sentences above 40 words require manual inspection:"]
 report.extend(text.strip() for text, n in zip([x for x in sentences if x.strip()], lengths) if n > 40)
-(root / "results/tables/review_readability.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
+(root / "results/tables/review_readability.txt").write_text("\n".join(report) + "\n", encoding="utf-8", newline="\n")
 print(f"PASS: {len(claims)} linked claims, {len(cited)} citation keys, all LaTeX dependencies, three main figures.")
 print(f"Main prose: {len(lengths)} sentences, mean {sum(lengths)/len(lengths):.1f} words, maximum {max(lengths)} words.")

@@ -49,3 +49,15 @@ The author supplied a corrected SVG retaining the original design. Stage 45 now 
 ## Current author overview, 2026-10-05
 
 The author supplied a new SVG with corrected benchmark labels, the HYDRA interval, unadjusted external-direction wording, and the joint-ridge conclusion. This supplied artwork is used directly as the first README image and converted to PDF for Figure 1. No diagram is generated or redesigned. Earlier artwork warnings describe superseded versions. The caption and README no longer label current values as pre-correction.
+
+## Paired prediction audits, 2026-12-21
+
+These audits extend the revision after the entries above. They respond to the same concerns about contradictions and technical thoroughness, and no new reviewer statement is implied.
+
+| Question | Added evidence | Remaining boundary |
+| --- | --- | --- |
+| Does a pooled concordance change survive comparison within one fitted model, and what movement does it hide? | `analysis/within_fold.py` counts corrected and harmed pair orderings. HYDRA has 6,316 corrections and 5,502 harms, a change of +0.0076 with interval −0.0066 to +0.0212. Ridge has 6,914 and 4,120, a change of +0.0259 with interval +0.0103 to +0.0409. | Same cohort and saved predictions. Pointwise intervals omit refitting and reselection. |
+| Is predicted three-year risk close to observed risk across clinical-risk groups? | `analysis/risk_audit.py` reports calibration gaps and paired Brier changes. Every model, including clinical, predicted below the Kaplan–Meier estimate in the high-risk third on average. | Descriptive repeat means without patient-level intervals for groups. Independent censoring is assumed. |
+| Can a reader check these results without the R models? | `python verify.py` and CI regenerate both tables from the saved predictions. | The check does not refit models or validate the predictions themselves. |
+
+The audits are post hoc and exploratory. The one-gene prediction criterion still fails, and clinical utility is not evaluated. The main text, supplement, claim map, and source verification now cover them.
