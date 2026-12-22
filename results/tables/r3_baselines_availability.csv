@@ -1,0 +1,13 @@
+field,needed_by,source_column,status,n_patients,n_available,n_missing,detail,columns_matching_search
+overall survival time and event,all,"os_time, os_event",available,517,517,0,stage-31 endpoint; horizon 1095 days,
+age,clinical_full,age_at_diagnosis,available,517,517,0,years = days / 365.25,
+sex,clinical_full,gender,available,517,517,0,"female=181, male=336",
+AJCC pathologic stage,"stage_only, stage_grade, clinical_full",ajcc_pathologic_stage,available,517,517,0,"Stage I=259, Stage II=54, Stage III=121, Stage IV=83",
+pathologic T category,"leibovich_like, ssign_like",ajcc_pathologic_t,available,517,517,0,"T1-T4 after dropping a/b/c suffix: T1=265, T2=66, T3=175, T4=11. Sub-stage missing for some patients (T1, T2, T3 without a/b/c)",
+pathologic N status,"leibovich_like, ssign_like",ajcc_pathologic_n,partly available,517,248,269,"Raw: N0=234, N1=14, NX=269. NX means not assessed. It is NOT recoded to N0; the model contrast is N1 versus not N1 (N0 or NX), so 'not N1' mixes assessed and unassessed patients",
+pathologic M status,ssign_like,ajcc_pathologic_m,partly available,517,489,28,"Raw: M0=411, M1=78, MX=26, missing=2. MX and missing are not recoded to M0; the model contrast is M1 versus not M1",
+tumor (nuclear/histologic) grade,"grade_only, stage_grade, leibovich_like, ssign_like, clinical_full",tumor_grade,available,517,517,0,"G1-G4 as released. Grading system (Fuhrman or ISUP) is not stated. Complete cases only, so GX and missing grade were already excluded from the 517. Collapsed: High grade=278, Low grade=239; three-level: G1-2=239, G3=204, G4=74",
+tumor size (cm),"SSIGN, Leibovich 2003",none,not computable,517,0,517,"No tumor-size column in the clinical table. The biospecimen table has longest, intermediate and shortest dimension, which describe the sampled portion, not the tumor (patient maximum of longest_dimension: median 1.5, maximum 4 on 487 patients). They are not used. pT is not turned into a size proxy",coldata:intermediate_dimension;coldata:shortest_dimension;coldata:longest_dimension
+histologic tumor necrosis,"SSIGN, Leibovich 2003",none,not computable,517,0,517,No necrosis field in any local TCGA table,none
+ECOG or Karnofsky performance status,UISS,none,not computable,517,0,517,No performance-status field in any local TCGA table,none
+sarcomatoid features,(not used by a baseline here),none,not computable,517,0,517,No such field,none

@@ -1,0 +1,7 @@
+model_id,label,terms,kind,published_score_reproduced,note
+stage_only,AJCC stage only,stage,simple baseline,no,
+grade_only,Grade only (G1-2 vs G3-4),grade,simple baseline,no,
+stage_grade,AJCC stage + grade,stage + grade,simple baseline,no,
+leibovich_like,"Leibovich-like components (pT, pN, grade; no size, no necrosis)",pT + pN + grade3,fitted components,no,Coefficients fitted in-fold; not the published point table
+ssign_like,"SSIGN-like components (pT, pN, pM, grade; no size, no necrosis)",pT + pN + pM + grade3,fitted components,no,Coefficients fitted in-fold; not the published point table
+clinical_full,"Clinical model (age, sex, stage, grade)",age + sex + stage + grade,existing clinical model (refit),no,

@@ -1,0 +1,33 @@
+key,value
+version,r3-baselines-1
+horizon_days,1095
+bootstrap_draws,1000
+bootstrap_seed,20260756
+inner_cv_seed,2026122201
+inner_folds,3
+lambda_grid,10 4.32876 1.87382 0.811131 0.351119 0.151991 0.0657933 0.0284804 0.0123285 0.0053367 0.00231013 0.001
+max_genes,500
+patients,517
+deaths,170
+repeats,10
+stored_folds_equal_regeneration,TRUE
+layers,covariate+expression
+cohort_digest,6825591690e0956fd1a1d867493527de f7b6031aee37dcf69efa304e69b1a1a3 62c2c3d74d8ed9a8f13aa890c823898b
+R,4.6.1
+package_survival,3.8.6
+package_SummarizedExperiment,1.42.0
+package_dplyr,1.2.1
+package_readr,2.2.0
+input_md5:data/metadata/tcga_kirc_clinical.csv,61ad4dffc54628737410af4123200c25
+input_md5:data/processed/tcga_kirc_star_counts_se.rds,40d514360c71ab6316fb7caf73230105
+input_md5:results/tables/nested_benchmark_predictions.csv,0cf0c994d0d3883d108c319ec1f6965c
+source_md5:analysis/r3_baselines.R,c55cb33d7121e5b38d71744e351182e3
+source_md5:analysis/functions/r3_baselines_data.R,2b1770f89196a36fb28d3df5d157e174
+source_md5:analysis/functions/r3_baselines_eval.R,9a7ab7eb0570aa808a1c32985a803a6e
+source_md5:analysis/functions/r3_baselines_fit.R,c78cda4faeaa3c1193299a5bddec3750
+source_md5:analysis/functions/r3_baselines_spec.R,742998f87a4ed1ceeac868dd8c8fb521
+source_md5:analysis/functions/nested_benchmark.R,81029038b218418ba7643d908522949c
+source_md5:analysis/functions/r2_refit.R,71fe3b8a5239360881767ca518aea5c9
+source_md5:analysis/functions/tcga_metadata.R,9f53de254840a5784019bde6e3283448
+source_md5:analysis/functions/io.R,cb1b7932896e8fb3bbf4903e44233c52
+source_md5:analysis/00_config.R,c8cf52378f0a6acd643c6a79ed22c97a

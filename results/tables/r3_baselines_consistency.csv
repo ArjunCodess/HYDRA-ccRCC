@@ -1,0 +1,4 @@
+check,value
+clinical_full refit vs stored clinical: max |delta C| over repeats,0
+clinical_full refit vs stored clinical: max |delta Brier| over repeats,0
+"ref_<model> vs <model> (Efron versus Breslow risk, same linear predictor): max |delta C| over models and repeats",0

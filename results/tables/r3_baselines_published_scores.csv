@@ -1,0 +1,4 @@
+score,components_needed,citation,point_table_verified,status
+SSIGN,"stage, tumor size, nuclear grade, histologic necrosis",Frank I et al. J Urol 2002;168(6):2395-2400 (journal reference seen in a web search result; PMID not verified),no,not computable: tumor size and necrosis absent; point table not verified
+Leibovich 2003 score,"pT stage, nodal status, tumor size, nuclear grade, histologic necrosis","Leibovich BC et al. Cancer 2003;97(7):1663-1671, PMID 12655523, DOI 10.1002/cncr.11234 (as shown by a PubMed search result)",no,not computable: tumor size and necrosis absent; point table not verified
+UISS,"stage, grade, ECOG performance status",Not looked up; components listed from general knowledge and unverified,no,not computable: performance status absent; point table not verified
