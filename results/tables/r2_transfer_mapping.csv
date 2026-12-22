@@ -1,0 +1,4 @@
+platform,org_hs_eg_db_version,n_measurements,n_unique_measurements,n_ambiguous,n_unmapped,n_unique_symbols,n_shared_measurements,n_shared_symbols,n_required_shared_symbols
+TCGA-KIRC,3.23.1,60660,36184,593,23883,36127,16212,16180,500
+GSE29609,3.23.1,43931,28250,120,15561,17373,26671,16180,500
+E-MTAB-1980,3.23.1,43118,34456,0,8662,19571,29621,16180,500

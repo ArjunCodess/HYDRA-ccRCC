@@ -1,0 +1,7 @@
+cohort,status,reason,n,events,metric,estimate,lower,upper,comparable_pairs,draws,valid_draws,seed,interval_scope
+GSE29609,evaluated,NA,39,17,clinical_c,0.7704741379310345,0.6574027778478873,0.8676129719345138,464,1000,1000,2026122102,Paired patient bootstrap conditional on locked TCGA fits
+GSE29609,evaluated,NA,39,17,augmented_c,0.603448275862069,0.4627913935594187,0.7407769097222221,464,1000,1000,2026122102,Paired patient bootstrap conditional on locked TCGA fits
+GSE29609,evaluated,NA,39,17,delta_c,-0.16702586206896552,-0.27127030649381645,-0.07911041443922956,464,1000,1000,2026122102,Paired patient bootstrap conditional on locked TCGA fits
+E-MTAB-1980,evaluated,NA,99,23,clinical_c,0.7655613728912158,0.6459268038667926,0.8623542800193934,1719,1000,1000,2026122102,Paired patient bootstrap conditional on locked TCGA fits
+E-MTAB-1980,evaluated,NA,99,23,augmented_c,0.8004653868528214,0.6927882644682806,0.8939080653331142,1719,1000,1000,2026122102,Paired patient bootstrap conditional on locked TCGA fits
+E-MTAB-1980,evaluated,NA,99,23,delta_c,0.034904013961605584,-0.006040503744816566,0.07729986978922371,1719,1000,1000,2026122102,Paired patient bootstrap conditional on locked TCGA fits

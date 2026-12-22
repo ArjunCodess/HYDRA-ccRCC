@@ -1,0 +1,2 @@
+status,n_clinical_terms,panel_size,panel_size_limit,selected_lambda,lambda_grid_size,lambda_min,lambda_max,tuning_folds,tuning_comparable_pairs,tuning_selected_c,tuning_best_grid_points,seed
+trained,3,200,200,1.8738174228603839,12,0.001,10,3,18258,0.7443312520538942,1,2026122102
