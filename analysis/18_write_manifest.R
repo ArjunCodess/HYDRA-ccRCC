@@ -13,22 +13,30 @@ source_rows <- tribble(
   "TCGA-KIRC", "discovery expression and survival", SOURCE_URLS$tcga_gdc,
   "GSE40435", "tumor-normal expression validation", SOURCE_URLS$geo_gse40435,
   "GSE53757", "tumor-normal expression validation", SOURCE_URLS$geo_gse53757,
-  "GSE29609", "previously inspected exploratory external survival direction check", SOURCE_URLS$geo_gse29609,
+  "GSE29609", "previously inspected exploratory external survival direction check; deposited sign inferred inverted in Round 3 (docs/R3_EXTERNAL.md)", SOURCE_URLS$geo_gse29609,
   "E-MTAB-1980", "previously inspected exploratory external survival comparison", SOURCE_URLS$emtab1980,
   "HPA-v25.1", "normal-tissue single-cell source context", SOURCE_URLS$hpa_single_cell,
   "TRACERx-Renal", "multiregion transportability sensitivity", SOURCE_URLS$tracerx_renal,
   "CheckMate-025-Braun", "randomized nivolumab-versus-everolimus treatment-interaction analysis", SOURCE_URLS$checkmate_braun,
-  "Aran-2015-CPE", "published consensus TCGA tumor-purity sensitivity", SOURCE_URLS$aran2015_purity_study
+  "Aran-2015-CPE", "published consensus TCGA tumor-purity sensitivity", SOURCE_URLS$aran2015_purity_study,
+  "CPTAC-3-GDC", "Round 3 untouched-cohort evaluation of the locked Round 2 score", "https://portal.gdc.cancer.gov/projects/CPTAC-3",
+  "GSE337928", "Round 3 Dartmouth Renal Tumor Bank transport probe under documented deviations", "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE337928"
 ) |>
   mutate(
-    access_date = NA_character_,
-    retrieval = "cached public input; original retrieval date not recorded",
+    # The two Round 3 cohorts were downloaded by analysis/r3_external_download_*.py, which record
+    # checksums under ignored tmp/r3-external/.
+    round3_download = source_id %in% c("CPTAC-3-GDC", "GSE337928"),
+    access_date = if_else(round3_download, "2026-12-22", NA_character_),
+    retrieval = if_else(round3_download, "downloaded by analysis/r3_external_download_*.py; checksums verified at download",
+                        "cached public input; original retrieval date not recorded"),
     candidate_definition_role = if_else(
-      source_id %in% c("GSE29609", "E-MTAB-1980", "HPA-v25.1", "TRACERx-Renal", "CheckMate-025-Braun", "Aran-2015-CPE"),
+      source_id %in% c("GSE29609", "E-MTAB-1980", "HPA-v25.1", "TRACERx-Renal", "CheckMate-025-Braun", "Aran-2015-CPE",
+                       "CPTAC-3-GDC", "GSE337928"),
       "downstream evaluation only; not used to define the reviewer-driven revised candidate set",
       "part of discovery or upstream replication"
     )
-  )
+  ) |>
+  select(-round3_download)
 
 write_csv_atomic(source_rows, file.path(DIRS$tables, "source_provenance.csv"))
 
@@ -66,7 +74,8 @@ files <- c(files, list.files("paper", pattern = "\\.(tex|bib|csv|pdf|svg)$", ful
            "environment/review_figures_sessionInfo.txt", "environment/review_tool_versions.txt")
 files <- c(files, "environment/limitations_sensitivity_sessionInfo.txt",
            "environment/normalization_correction_sessionInfo.txt", "environment/plate_sensitivity_sessionInfo.txt",
-           "rebuild_prediction.ps1", "verify.py", ".github/workflows/verify.yml", ".gitattributes")
+           "rebuild_prediction.ps1", "verify.py", ".github/workflows/verify.yml", ".gitattributes",
+           "CITATION.cff", "LICENSE")
 files <- sort(unique(files[file.exists(files) & !dir.exists(files)]))
 # Command logging continues after manifest generation. It is an execution record,
 # not an immutable result dependency, and is deliberately excluded here.

@@ -15,7 +15,7 @@ DOC = ROOT / "docs/REVIEW_ARTIFACT_SOURCES.md"
 PREFIXES = {"T": "results/tables", "F": "results/figures", "P": "paper"}
 VERIFICATION_DATE = datetime.now(timezone.utc).date().isoformat()
 # Keep this allowlist in sync with .gitattributes and run_manifest.R.
-TEXT_SUFFIXES = {".R", ".bib", ".csv", ".log", ".md", ".ps1", ".py", ".sty",
+TEXT_SUFFIXES = {".R", ".bib", ".cff", ".csv", ".log", ".md", ".ps1", ".py", ".sty",
                  ".svg", ".tex", ".tsv", ".txt", ".yaml", ".yml"}
 HASH_CONTRACT = "artifact-bytes-v1"
 
@@ -32,7 +32,7 @@ def sha256(path):
     path = ROOT / path
     if not path.is_file():
         return ""
-    canonical_text = path.suffix in TEXT_SUFFIXES or path.name in {".gitattributes", ".gitignore"}
+    canonical_text = path.suffix in TEXT_SUFFIXES or path.name in {".gitattributes", ".gitignore", "LICENSE"}
     digest = hashlib.sha256()
     pending_cr = b""
     with path.open("rb") as stream:
@@ -100,6 +100,8 @@ maintained |= {"paper/figures/hydra_evidence_overview.pdf", "paper/main.pdf", "p
                "paper/benchmark_table.tex", "paper/ridge_spec_table.tex", "paper/paired_audit.tex",
                "paper/paired_macros.tex",
                "paper/r2_curve_figure.tex", "paper/r2_macros.tex", "paper/r2_results.tex",
+               "paper/r3_macros.tex", "paper/r3_results.tex", "paper/r3_transfer_figure.tex",
+               "paper/r3_table_estimands.tex", "paper/r3_table_baselines.tex", "paper/r3_table_orientation.tex",
                "results/tables/review_artifact_sources.csv", "results/tables/review_artifact_coverage.txt"}
 missing = sorted(maintained - set(producers))
 assert not missing, "Maintained artifacts lack a producer in the verified map: " + "; ".join(missing)

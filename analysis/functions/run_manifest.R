@@ -2,9 +2,9 @@ RUN_MANIFEST_CONTRACT <- "artifact-bytes-v1"
 
 # Keep this allowlist in sync with .gitattributes and stage 42.
 artifact_is_text <- function(paths) {
-  basename(paths) %in% c(".gitattributes", ".gitignore") |
+  basename(paths) %in% c(".gitattributes", ".gitignore", "LICENSE") |
     tools::file_ext(paths) %in% c(
-      "R", "bib", "csv", "log", "md", "ps1", "py", "sty", "svg",
+      "R", "bib", "cff", "csv", "log", "md", "ps1", "py", "sty", "svg",
       "tex", "tsv", "txt", "yaml", "yml"
     )
 }
