@@ -13,6 +13,7 @@ Three secondary questions ask whether survival associations agree across cohorts
 - GSE40435 and GSE53757 provide paired tumor-normal expression replication.
 - GSE29609 provides a small external survival-direction stress test.
 - E-MTAB-1980 provides the larger external survival evaluation.
+- Round 2 reuses TCGA-KIRC, E-MTAB-1980 and GSE29609 only as exploratory, previously inspected data (see below). They are not untouched validation cohorts.
 - HPA v25.1 and Aran et al. consensus purity estimates support composition analyses.
 
 The current candidate definition is a reviewer-driven reanalysis. External outcomes do not enter the selection rule, but the cohorts had been inspected in earlier project versions, so the revised set is not described as prospectively frozen or blindly validated.
@@ -78,6 +79,34 @@ After stage 31 the pipeline runs `python analysis/within_fold.py`, `python analy
 
 Generalization would require predefined preprocessing, endpoint, risk horizon, and clinical covariates, checks for patient overlap, and entire sites or plates held out before screening. Validation would repeat selection within training data, account for refitting uncertainty and platform mapping failures, and evaluate original and independently recalibrated risks separately in an untouched cohort with sufficient follow-up. Clinical benefit would require an agreed intervention and risk threshold and prospective evaluation.
 
+## Round 2 exploratory analyses (2026-12-21)
+
+Three analyses were designed after the Round 1 results were known, so all are post hoc. They add no selection gate, leave the HYDRA selection rule, the nested benchmark and the acceptance criterion unchanged, and report no clinical recommendation. Every interval conditions on what is stated below and is unadjusted for multiplicity. Full specifications and checks are in [R2_REFIT.md](docs/R2_REFIT.md), [R2_TRANSFER.md](docs/R2_TRANSFER.md) and [R2_DECISION_CURVE.md](docs/R2_DECISION_CURVE.md), and the plan with its status is [IMPROVEMENT_PLAN_R2.md](docs/IMPROVEMENT_PLAN_R2.md).
+
+**A. Reduced TCGA refit (stage 53, seed 2026122101).**
+
+- Cohort: the 517 complete-case primary tumors of stage 31, with age, sex, normalized stage and collapsed grade. Raw STAR counts become `log2(1 + CPM)` using each sample's full library.
+- Within every inner and final fit, keep genes with at least 10 counts in at least 10% of training rows, rank by training variance, keep up to 500, and scale with training means and SDs. No differential-expression, survival-screen, normal-tissue or external information enters.
+- Draw 250 patient bootstraps with preassigned per-draw random streams and refit a clinical Cox model and the same model plus ridge-penalized expression (Efron ties, 12 log-spaced penalties from 10 to 0.001, three event-balanced grouped inner folds, pooled concordance, larger penalty on ties). Both arms score the same out-of-bag patients.
+- The primary metric is the paired out-of-bag Harrell C difference, ridge minus clinical. The secondary metric is the paired three-year IPCW Brier difference. A percentile range is reported only if at least 95% of planned draws are valid, and failed draws are kept without redrawing.
+- Specification `r2-refit-1.1`, written after the version 1 results were reviewed and not pre-specified, adds one check: before every inner and final fit, a draw fails by name if any level of sex, stage or grade has no death among the distinct training patients. Version 1 relied on the solver failing. The full version 1.1 rerun matched both version 1 runs in the summary table and all 249 valid rows, and only the reason recorded for failed draw 109 changed.
+- The ranges are sensitivity to refitting and out-of-bag composition. They are not confidence intervals, and this is not a refit of HYDRA or of the benchmark ridge arm.
+
+**B. Cross-platform score transfer (stage 54, seed 2026122102).**
+
+- A separate TCGA-trained clinical-plus-rank-expression ridge is built on the sorted intersection of uniquely annotated symbols across TCGA, GSE29609 and E-MTAB-1980 (minimum 500, pinned `org.Hs.eg.db` 3.23.1). Percentile ranks are computed within each sample, so no target-cohort centering, recalibration or imputation is used. Up to 200 features are chosen from TCGA variance only. The clinical terms are age, grade 3/4 versus 1/2 and T3/T4 versus T1/T2.
+- The model and scoring contract are frozen, and target scores are written and hashed before any outcome is joined. Paired Harrell C and its difference use 1,000 patient bootstrap draws within each cohort, conditional on the locked TCGA fits.
+- Both cohorts were inspected in stages 13, 14, 24 and 46. E-MTAB-1980 supplies the deposited observation period in months with alive/dead status, and its time origin is unverified. GSE29609 is a two-channel array measured relative to a pooled tumor reference, with unverified time unit and origin. It serves only as an assay-mismatch stress test. No absolute-risk transfer is attempted.
+- Exact accession overlap across cohorts is checked and is zero. This does not establish patient independence.
+
+**C. Decision curves on the saved risks (`analysis/r2_decision_curve.py`, seed 2026122103).**
+
+- The analysis reads the stage-31 out-of-fold `risk3` values and refits nothing. Thresholds 0.05, 0.10, 0.15, 0.20, 0.25 and 0.30 were fixed before the run. A patient is flagged when `risk3 >= p`, and net benefit is the IPCW true-positive count minus the odds-weighted false-positive count, divided by all patients.
+- Censoring weights follow the absolute-risk audit and are shared by all strategies, treat-all and treat-none. Contrasts against clinical use a paired patient bootstrap of 1,000 draws that refits the censoring curve in each draw, with a cap-10 sensitivity.
+- Thresholds are illustrative scenarios and are not mapped to any decision. Calibration extensions must fit each calibrator inside its outer training set.
+
+Workflow flags `-R2Refit` and `-R2Transfer` opt in to stages 53 and 54, which read raw local cohort inputs, while `-R2Cached` reruns only the decision-curve, figure and paper-table steps. These analyses use research-use-only language and give no evidence of clinical utility. Full HYDRA refitting with calibrated uncertainty, held-out institutions or plates, an untouched cohort with verified identity and endpoint, independent recalibration and prospective evaluation remain future work.
+
 ## External survival evaluation
 
 - GSE29609 uses univariable continuous-expression Cox models because it contains 39 samples and 17 events.
@@ -124,6 +153,7 @@ The audit also identified held-out batch re-centering in DESeq2's supplied-refer
 
 ## Reproducibility and acceptance
 
+- Maintained text files use LF line endings (`.gitattributes`), and the run manifest uses contract `artifact-bytes-v1`: only CRLF is converted to LF for text paths, and other paths keep exact bytes. `python verify.py` runs in CI on Ubuntu 24.04 and Windows Server 2025. A hosted run on the integration commit is pending, so portability is locally verified only.
 - Cached public inputs have committed checksums and package versions. Original retrieval dates were not recorded, so provenance does not substitute the pipeline run date for an access date.
 - At matched list size, the full funnel is compared with survival-only, DE-only, each leave-one-GEO-out rule, and expression-matched control genes in the already inspected external cohorts. These are exploratory comparisons, not untouched validation.
 - Engineering acceptance requires endpoint and patient-identity assertions, reproducible committed tables, and a built PDF. Scientific acceptance additionally requires a selection-aware CV concordance increment of at least 0.01 with a patient-level 95% interval above zero and no worse three-year Brier score; the external funnel comparison requires a paired 95% interval above zero against survival-only. Failed criteria are reported, not hidden.
