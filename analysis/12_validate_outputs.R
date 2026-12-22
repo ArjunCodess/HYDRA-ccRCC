@@ -1,3 +1,16 @@
+source("analysis/functions/run_manifest.R")
+
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) && args[[1L]] == "--manifest-only") {
+  if (length(args) > 2L) stop("Usage: Rscript analysis/12_validate_outputs.R --manifest-only [manifest.csv]")
+  manifest_path <- if (length(args) == 2L) args[[2L]] else "results/tables/run_manifest.csv"
+  # This branch skips 00_config.R, so add the locked library that supplies readr here.
+  if (dir.exists("environment/R-library")) .libPaths(c("environment/R-library", .libPaths()))
+  checked <- validate_run_manifest(manifest_path)
+  message("Run manifest validated. Files checked: ", checked)
+  quit(save = "no")
+}
+
 source("analysis/00_config.R")
 
 suppressPackageStartupMessages({
@@ -740,14 +753,7 @@ if (!all(c(
   stop("Source provenance is incomplete.")
 }
 
-manifest <- read_csv(file.path(DIRS$tables, "run_manifest.csv"), show_col_types = FALSE)
-if (any(is.na(manifest$md5) | manifest$md5 == "")) {
-  stop("Run manifest contains missing checksums.")
-}
-if (any(!file.exists(manifest$path)) ||
-    any(unname(tools::md5sum(manifest$path)) != manifest$md5)) {
-  stop("Generated output differs from the run manifest.")
-}
+validate_run_manifest(file.path(DIRS$tables, "run_manifest.csv"))
 
 funnel_lists <- read_csv(file.path(DIRS$tables, "funnel_matched_lists.csv"), show_col_types = FALSE)
 if (dplyr::n_distinct(funnel_lists$rule) != 6L ||

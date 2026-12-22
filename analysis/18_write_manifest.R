@@ -1,5 +1,6 @@
 source("analysis/00_config.R")
 source("analysis/functions/io.R")
+source("analysis/functions/run_manifest.R")
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -65,7 +66,7 @@ files <- c(files, list.files("paper", pattern = "\\.(tex|bib|csv|pdf|svg)$", ful
            "environment/review_figures_sessionInfo.txt", "environment/review_tool_versions.txt")
 files <- c(files, "environment/limitations_sensitivity_sessionInfo.txt",
            "environment/normalization_correction_sessionInfo.txt", "environment/plate_sensitivity_sessionInfo.txt",
-           "rebuild_prediction.ps1", "verify.py", ".github/workflows/verify.yml")
+           "rebuild_prediction.ps1", "verify.py", ".github/workflows/verify.yml", ".gitattributes")
 files <- sort(unique(files[file.exists(files) & !dir.exists(files)]))
 # Command logging continues after manifest generation. It is an execution record,
 # not an immutable result dependency, and is deliberately excluded here.
@@ -75,13 +76,7 @@ files <- files[!grepl("(run_manifest|revision_command_log)\\.csv$", files)]
 files <- files[!grepl("results/archive/normalization_20261004/.*checkpoints/", gsub("\\\\", "/", files))]
 # Python bytecode caches are ignored by Git and absent from clean checkouts.
 files <- files[!grepl("__pycache__", files, fixed = TRUE)]
-info <- file.info(files)
-
-manifest <- tibble(
-  path = gsub("\\\\", "/", files),
-  bytes = as.numeric(info$size),
-  md5 = unname(tools::md5sum(files))
-) |>
+manifest <- artifact_manifest_rows(gsub("\\\\", "/", files)) |>
   arrange(path)
 
 write_csv_atomic(manifest, file.path(DIRS$tables, "run_manifest.csv"))
