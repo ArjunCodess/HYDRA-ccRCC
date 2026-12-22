@@ -81,7 +81,7 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | `R_ENABLE_JIT=0 Rscript analysis/34_evidence_display.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/37_central_results.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/38_presentation_figures.R` | 0 |
-| `R_ENABLE_JIT=0 Rscript analysis/39_candidate_ledger.R` | 0 |
+| `R_ENABLE_JIT=0 Rscript analysis/39_candidate_ledger.R` | 0, 1 |
 | `R_ENABLE_JIT=0 Rscript analysis/40_review_figures.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/46_limitations_sensitivity.R` | 0 |
 | `R_ENABLE_JIT=0 Rscript analysis/48_normalization_report.R` | 0 |
@@ -226,6 +226,7 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | `python analysis/45_evidence_overview.py` | 0, 1 |
 | `python analysis/45_evidence_overview.py [deterministic regeneration SHA-256 check]` | 0 |
 | `python analysis/paired_figure.py` | 0 |
+| `python analysis/paper_round3.py` | 0 |
 | `python analysis/r2_curve_figure.py` | 0 |
 | `python analysis/r2_decision_curve.py` | 0 |
 | `python analysis/r2_paper.py` | 0 |

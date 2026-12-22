@@ -1,7 +1,7 @@
 claim,symbol,stage
 representative_cohort_agreement,ACADM,priority_shortlist
-external_reversal,DDC,priority_shortlist
-external_reversal,TCIRG1,priority_shortlist
+external_reversal_as_deposited,DDC,priority_shortlist
+external_reversal_as_deposited,TCIRG1,priority_shortlist
 marker_loss,CLCN5,priority_shortlist
 marker_loss,DDC,priority_shortlist
 marker_loss,GJB1,priority_shortlist
