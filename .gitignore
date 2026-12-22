@@ -29,6 +29,11 @@ paper/*.synctex.gz
 paper/*.txt
 paper/qa_render/
 tmp/
+# Round 3 scratch and downloaded inputs (patient-level or large). Everything under tmp/ is already
+# ignored; these patterns also cover an output directory chosen outside it.
+r3-external/
+r3-full-refit/
+r3-baselines/
 results/archive/normalization_20261004/nested_cv_fold_checkpoints/
 results/archive/normalization_20261004/nested_benchmark_checkpoints/
 
