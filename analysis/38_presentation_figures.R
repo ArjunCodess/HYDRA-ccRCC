@@ -45,6 +45,10 @@ unpaired <- tab("gse53757_unpaired_summary.csv")
 aliquot <- tab("aliquot_sensitivity_summary.csv")
 dispersion <- tab("tracerx_direction_dispersion.csv")
 evidence <- tab("candidate_evidence_matrix.csv")
+# GSE29609 as deposited appears sign-inverted (Round 3). The reversed reading is derived, not refit.
+orientation_views <- tab("gse29609_orientation_views.csv") |> filter(external_present)
+n_reversed_same <- sum(orientation_views$sign_reversed_same_direction)
+n_reversed_mapped <- nrow(orientation_views)
 
 n_aliquot <- value_of(arithmetic, "tumor_aliquots")
 n_patient <- value_of(arithmetic, "tumor_patients")
@@ -193,7 +197,7 @@ draw_external <- function() {
   grid::grid.text("External direction", x = 0.05, y = 0.90, just = "left",
                   gp = grid::gpar(cex = 1.3, fontface = "bold", col = ink))
   blocks <- list(
-    list(x = 0.27, num = "5/21", sub = "GSE29609\nsame direction", fill = "#f3e6df", col = "#8C2F39"),
+    list(x = 0.27, num = "5/21", sub = "GSE29609, as deposited\nsame direction", fill = "#f3e6df", col = "#8C2F39"),
     list(x = 0.73, num = "21/22", sub = "E-MTAB-1980\nsame direction", fill = "#e5efe8", col = "#2E5A3C")
   )
   for (block in blocks) {
@@ -207,11 +211,16 @@ draw_external <- function() {
   }
   grid::grid.text("12 strict", x = 0.73, y = 0.72,
                   gp = grid::gpar(cex = 1.05, fontface = "bold", col = "#2E5A3C"))
-  grid::grid.roundrect(x = 0.50, y = 0.16, width = 0.72, height = 0.16,
+  grid::grid.roundrect(x = 0.50, y = 0.15, width = 0.90, height = 0.22,
                        r = grid::unit(0.015, "snpc"),
                        gp = grid::gpar(fill = "#F6E4DC", col = "#8C2F39", lwd = 1.2))
-  grid::grid.text("DDC  and  TCIRG1   reverse in GSE29609", x = 0.50, y = 0.16,
-                  gp = grid::gpar(cex = 1.15, fontface = "bold", col = "#8C2F39"))
+  grid::grid.text("As deposited, DDC and TCIRG1 reverse in GSE29609.", x = 0.50, y = 0.205,
+                  gp = grid::gpar(cex = 1.0, fontface = "bold", col = "#8C2F39"))
+  grid::grid.text(sprintf("Sign-reversed reading: %d/%d same direction. The deposited values appear sign-inverted;",
+                          n_reversed_same, n_reversed_mapped),
+                  x = 0.50, y = 0.145, gp = grid::gpar(cex = 0.8, col = muted))
+  grid::grid.text("see the supplement section on Round 3 analyses.", x = 0.50, y = 0.095,
+                  gp = grid::gpar(cex = 0.8, col = muted))
 }
 
 draw_cohort <- function() {
@@ -365,10 +374,10 @@ evidence_tex <- function() {
       em_dir = direction_label(emtab_present, emtab_same_direction)
     )
   if (sum(rows$gse_dir == "same") != 5L || sum(rows$em_dir == "same") != 21L) {
-    stop("Evidence-matrix directions do not match 5/21 and 21/22.")
+    stop("Evidence-matrix directions do not match the as-deposited 5/21 and 21/22.")
   }
   if (!all(rows$gse_dir[rows$symbol %in% c("DDC", "TCIRG1")] == "opposite")) {
-    stop("DDC and TCIRG1 are not marked as GSE29609 reversals.")
+    stop("DDC and TCIRG1 are not marked as as-deposited GSE29609 reversals.")
   }
   body <- apply(rows, 1, function(row) {
     paste(
@@ -392,7 +401,7 @@ evidence_tex <- function() {
     "\\centering",
     "\\scriptsize",
     "\\setlength{\\tabcolsep}{3.5pt}",
-    "\\caption{Supplementary Table 1. Evidence matrix for the 23 high-confidence candidates. Every row uses the same columns. Bold marks the GSE29609 reversals DDC and TCIRG1. An asterisk marks a gene lost under every alternate aliquot rule. Direction is relative to the TCGA hazard. Nested folds count how often the gene was the selected gene. TRACERx is the fraction of fixed-patient region draws that kept the TCGA direction.}",
+    "\\caption{Supplementary Table 1. Evidence matrix for the 23 high-confidence candidates. Every row uses the same columns. Bold marks DDC and TCIRG1, the two genes with nominal opposite-direction GSE29609 associations as deposited; the GSE29609 column is as deposited, which appears sign-inverted, and the sign-reversed reading is in the Round 3 section of this supplement (\\texttt{results/tables/gse29609\\_orientation\\_views.csv}). An asterisk marks a gene lost under every alternate aliquot rule. Direction is relative to the TCGA hazard. Nested folds count how often the gene was the selected gene. TRACERx is the fraction of fixed-patient region draws that kept the TCGA direction.}",
     "\\label{tab:evidence}",
     "\\resizebox{\\linewidth}{!}{%",
     "\\begin{tabular}{lrrcccccccrr}",

@@ -1,5 +1,7 @@
 # Round 2 cross-cohort score transfer
 
+> **Superseded for GSE29609 (Round 3).** The GSE29609 rows below use the deposited expression values as deposited. The Round 3 orientation check found them very probably sign-inverted ([R3_EXTERNAL.md](R3_EXTERNAL.md)). The -0.1670 change is therefore an as-deposited number only, and the readings of GSE29609 as an "assay mismatch stress test" below are withdrawn. With the inferred reversal the same Round 2 score changes concordance by +0.0550 (-0.0323 to +0.1409). E-MTAB-1980 is unaffected. The text below is kept as the Round 2 record.
+
 This exploratory analysis applies a new TCGA score to the deposited time and event fields in E-MTAB-1980 and uses GSE29609 solely as an assay mismatch stress test. Both cohorts were inspected previously in HYDRA stages 13 and 14, the matched-list funnel in stage 24, and the covariate analysis in stage 46. The transfer design followed that inspection and selected its expression panel from TCGA rank variance. These are exploratory comparisons in previously inspected cohorts.
 
 ## Endpoint and identity audit
@@ -55,7 +57,7 @@ The TCGA fit retained all three clinical terms and 200 rank features at lambda 1
 
 | Target | Patients / deaths | Comparable pairs | Clinical C | Augmented C | Paired delta C (95% percentile interval) | Valid draws |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| GSE29609 | 39 / 17 | 464 | 0.7705 | 0.6034 | -0.1670 [-0.2713, -0.0791] | 1,000 / 1,000 |
+| GSE29609 (as deposited; superseded) | 39 / 17 | 464 | 0.7705 | 0.6034 | -0.1670 [-0.2713, -0.0791] | 1,000 / 1,000 |
 | E-MTAB-1980 | 99 / 23 | 1,719 | 0.7656 | 0.8005 | +0.0349 [-0.0060, +0.0773] | 1,000 / 1,000 |
 
 The augmented score had lower concordance in the GSE29609 assay mismatch stress test. This measures performance when a count-trained score is applied to reference-relative ranks, so the decrease cannot establish a biological failure of the expression predictors. E-MTAB-1980 showed a positive point estimate with a conditional interval spanning zero. Both cohorts are small, the paired metrics and cohort comparisons were exploratory, and the intervals are unadjusted for multiplicity. Resampling the available patients quantifies uncertainty within each comparison.

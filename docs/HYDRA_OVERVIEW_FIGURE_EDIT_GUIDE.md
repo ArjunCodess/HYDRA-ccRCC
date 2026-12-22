@@ -20,7 +20,7 @@ The corrected primary HYDRA estimate is +0.0047 [-0.0079, +0.0174]; the one-gene
 
 ## Verified wording
 
-The supplied SVG labels external direction counts as unadjusted, with 21/22 and 5/21. Harmonized clinical adjustment is a separate assessment reported in the paper.
+The supplied SVG labels external direction counts as unadjusted, with 21/22 and 5/21; the 5/21 is GSE29609 as deposited, which appears sign-inverted, and the sign-reversed reading is 16/21 (`results/tables/gse29609_orientation_views.csv`, supplement section on Round 3 analyses). Harmonized clinical adjustment is a separate assessment reported in the paper.
 
 The supplied SVG states 'The joint ridge predictor improves held-out ranking within TCGA.' Ridge estimates clinical and gene coefficients together, so its contrast does not isolate the contribution of individual genes.
 
