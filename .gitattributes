@@ -1,1 +1,22 @@
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.R text eol=lf
+*.bib text eol=lf
+*.csv text eol=lf
+*.log text eol=lf
+*.md text eol=lf
+*.ps1 text eol=lf
+*.py text eol=lf
+*.sty text eol=lf
+*.svg text eol=lf
+*.tex text eol=lf
+*.tsv text eol=lf
+*.txt text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
 *.pdf binary
+*.png binary
+*.rds binary
+*.RData binary
+*.gz binary
+*.zip binary
