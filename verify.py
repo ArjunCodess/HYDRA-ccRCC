@@ -3,9 +3,10 @@
 Run from anywhere with `python verify.py` (Python 3.10 or newer, standard library only;
 CI pins the interpreter). It hashes the cached predictions and Python sources, syntax
 checks every Python file, runs `unittest discover -s analysis/tests` and regenerates
-analysis/within_fold.py and analysis/risk_audit.py twice each, concurrently, in
-isolated temporary workspaces. Regenerated tables must match each other and the
-committed tables byte for byte after normalizing line endings. R fits are not run.
+analysis/within_fold.py, analysis/risk_audit.py and analysis/r2_decision_curve.py
+twice each in concurrent, isolated temporary workspaces. Regenerated tables must
+match each other and the committed tables byte for byte after normalizing line
+endings. R fits are not run.
 """
 import argparse
 import hashlib
@@ -21,7 +22,7 @@ INPUT = "results/tables/nested_benchmark_predictions.csv"
 # SHA-256 of the cached predictions with CRLF normalized to LF. Update only when the
 # R benchmark is deliberately refit and the committed audit tables are regenerated.
 INPUT_SHA256 = "53fae4c4e74774b7e75aa082bf8df4b88a1aa64f9bdf5fdb930a226fd35a931e"
-SCRIPTS = ("within_fold", "risk_audit")
+SCRIPTS = ("within_fold", "risk_audit", "r2_decision_curve")
 TIMEOUT_SECONDS = 900
 
 parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
