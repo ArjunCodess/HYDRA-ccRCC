@@ -367,9 +367,10 @@ lines = [
     r"\centering",
     r"\caption{Exploratory transfer of a locked TCGA rank-score model. Both arms use the same complete, mapped "
     r"patients in each cohort. Intervals are 95\% paired patient-bootstrap percentile intervals conditional on the "
-    r"locked TCGA fits, without multiplicity adjustment. GSE29609 is an assay mismatch stress test: its two-channel "
-    r"values are relative to a pooled-tumor reference. The E-MTAB-1980 time origin is unverified. Both cohorts were "
-    r"inspected earlier in HYDRA.}",
+    r"locked TCGA fits, without multiplicity adjustment. GSE29609 uses its values as deposited; Round 3 inferred that "
+    r"the deposited sign is reversed, which supersedes the earlier reading of this row as an assay mismatch "
+    r"(Section~\ref{sec:r3-external}). The E-MTAB-1980 time origin is unverified. Both cohorts were inspected "
+    r"earlier in HYDRA.}",
     r"\label{tab:r2-transfer}",
     r"\footnotesize",
     r"\setlength{\tabcolsep}{3pt}",
