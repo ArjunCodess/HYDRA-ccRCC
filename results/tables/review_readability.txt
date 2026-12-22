@@ -1,4 +1,4 @@
-Main prose sentence count: 169
-Mean words per sentence: 15.0
-Longest sentence: 35 words
+Main prose sentence count: 244
+Mean words per sentence: 15.9
+Longest sentence: 38 words
 Sentences above 40 words require manual inspection:

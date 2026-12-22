@@ -1,5 +1,5 @@
-PASS: 176 maintained result/manuscript artifacts have verified producers.
-Producer edges: 178; unmapped maintained artifacts: 0.
+PASS: 186 maintained result/manuscript artifacts have verified producers.
+Producer edges: 188; unmapped maintained artifacts: 0.
 Historical results/archive files are excluded. Manuscript source and claim files are maintained inputs.
 Coverage is a dependency check, not proof that all commands have completed.
-Original input access dates remain unknown. Dependency coverage checked on 2026-12-21 UTC.
+Original input access dates remain unknown. Dependency coverage checked on 2026-12-22 UTC.
