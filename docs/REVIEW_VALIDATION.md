@@ -36,6 +36,28 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | --- | --- |
 | `HYDRA_REPEAT_IDS=1,2,3,4,5,6,7,8,9,10 Rscript analysis/31_nested_selection_benchmark.R` | 1 |
 | `HYDRA_REPEAT_IDS=1,3,5,7,9 Rscript analysis/31_nested_selection_benchmark.R` | -1 |
+| `LC_ALL=C R_LIBS=<repository>/environment/R-library Rscript analysis/12_validate_outputs.R --manifest-only [fresh LF copy of the 341 manifest files outside the repository]` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript -e .libPaths(c('environment/R-library', .libPaths())); source('analysis/tests/test_run_manifest.R')` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/00_check_environment.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/00_verify_inputs.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/53_r2_refit.R --draws 10 --output-dir tmp/r2-refit/pilot [retry after a stopped attempt]` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/53_r2_refit.R [250 of 250 draws reused from checkpoints]` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/54_r2_transfer.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/54_r2_transfer.R --smoke` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/tests/test_candidate_ledger.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/tests/test_frozen_normalization.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/tests/test_identity_and_endpoints.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/tests/test_limitations_sensitivity.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/tests/test_nested_benchmark.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/tests/test_null_checkpointing.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/tests/test_plate_sensitivity.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/tests/test_r2_refit.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript analysis/tests/test_r2_transfer.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 Rscript analysis/12_validate_outputs.R` | 0 |
+| `LC_ALL=C R_NSIZE=5000000 R_VSIZE=500M R_ENABLE_JIT=0 Rscript analysis/18_write_manifest.R` | 0 |
+| `LC_ALL=C Rscript analysis/12_validate_outputs.R` | 0 |
+| `LC_ALL=C Rscript analysis/12_validate_outputs.R --manifest-only` | 0 |
+| `LC_ALL=C Rscript analysis/18_write_manifest.R` | 0 |
 | `LC_ALL=C run_pipeline.ps1 -SkipInstall -StartAt analysis/32_published_signature_benchmark.R` | 1 |
 | `R_ENABLE_JIT=0 HYDRA_NULL_SIMS=0 Rscript analysis/22_nested_cv.R` | 0 |
 | `R_ENABLE_JIT=0 HYDRA_NULL_SIMS=0 Rscript analysis/28_null_summary.R` | 0 |
@@ -204,16 +226,22 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | `python analysis/45_evidence_overview.py` | 0, 1 |
 | `python analysis/45_evidence_overview.py [deterministic regeneration SHA-256 check]` | 0 |
 | `python analysis/paired_figure.py` | 0 |
+| `python analysis/r2_curve_figure.py` | 0 |
+| `python analysis/r2_decision_curve.py` | 0 |
+| `python analysis/r2_paper.py` | 0 |
 | `python analysis/risk_audit.py --reference results/tables/nested_benchmark_repeat_metrics.csv` | 0 |
 | `python analysis/within_fold.py` | 0 |
 | `python inline artifact/producer/source-map/input-inventory SHA-256 verification` | 0 |
 | `python verify.py` | 0 |
+| `python verify.py [Python 3.12.7]` | 0 |
+| `python verify.py [Python 3.14.0]` | 0 |
 | `python.EXE analysis/45_evidence_overview.py [overview export]` | 0 |
 | `python.exe analysis/45_evidence_overview.py [overview export]` | 0 |
 | `rebuild_prediction.ps1 -Workers 1 (R_GC_MEM_GROW=0 worker stopped at 35 folds to switch to per-fold processes)` | 1 |
 | `rebuild_prediction.ps1 -Workers 1 (default-GC worker stopped to restart with R_GC_MEM_GROW=0)` | 1 |
 | `rebuild_prediction.ps1 -Workers 1 (intentionally stopped for C-drive storage)` | 1 |
 | `rebuild_prediction.ps1 -Workers 1 (resumed; intentionally stopped at 30 folds for C-drive storage)` | 1 |
+| `run_pipeline.ps1 (SkipInstall=True; ForceDownload=False; NestedWorkers=1; StartAt=; R2Refit=False; R2Transfer=False; R2Cached=True)` | 0 |
 | `run_pipeline.ps1 (SkipInstall=True; ForceDownload=False; NestedWorkers=1; StartAt=analysis/18_write_manifest.R)` | 0 |
 | `run_pipeline.ps1 (SkipInstall=True; ForceDownload=False; NestedWorkers=1; StartAt=analysis/31_nested_selection_benchmark.R)` | 0 |
 | `run_pipeline.ps1 (SkipInstall=True; ForceDownload=False; NestedWorkers=1; StartAt=analysis/34_evidence_display.R)` | 0 |
@@ -319,3 +347,17 @@ The resumed wrapper reached stage 12 with exit 0 and reused both verified plate 
 The final release reused the cached fits. Ruff passed for the paired audit scripts, tests, and verifier. Mypy passed on the four audit and verification entry points. The verifier passed all 40 tests and regenerated both paired CSVs byte for byte. The paired display generator refreshed the LaTeX figure, tables, and 41 macros.
 
 The final 27-page PDF passed compilation and the text audit, including the revised AI disclosure, paired ranking intervals, both paired tables, and all 23 priority genes. All pages were inspected as thumbnails, with pages 2 and 18 through 20 also inspected at reading size. The review claim and artifact audits were refreshed against this build, followed by the checksummed run manifest and output validation. The artifact inventory includes both paired LaTeX files.
+
+## Round 2 release build, 2026-12-22
+
+This build integrated the three Round 2 packages and the portable manifest on Windows 10 with R 4.6.1 from `C:\Program Files\R\R-4.6.1`, run with `LC_ALL=C`, `R_NSIZE=5000000`, `R_VSIZE=500M`, `R_ENABLE_JIT=0` and one BLAS thread, and with only one R process reading raw counts at a time. No fresh historical raw pipeline was run. It started from commit `a6db01f` plus the uncommitted Round 2 edits, and hosted CI has not run on this content, so every result below is local evidence only.
+
+The refit provenance text in the README generator, `protocol.md`, the Round 2 plan, the main text and the supplement was first brought in line with [R2_REFIT.md](R2_REFIT.md): specification version 1 ran twice with byte-identical tables before any comparative result was read, version 1.1 then added a check, not pre-specified, that fails a draw by name when a training set has a clinical level with no death, and a full version 1.1 rerun of all 250 draws left the summary table and all 249 valid rows byte-identical, changing only the stated reason for draw 109. The README was regenerated with `Rscript analysis/30_update_readme.R`.
+
+**Tests and checks.** The environment check matched the 258-package lock, and the input check matched 638 cached files. All ten R test files passed when run one at a time: identity and endpoints, nested benchmark, frozen normalization, null checkpointing, limitations sensitivity, plate sensitivity, candidate ledger, the reduced refit (with the local inputs, including the 517-patient identity check against the stored benchmark), the score transfer, and the run manifest. These direct runs were appended to the command log with the completion times of their log files. `python -m unittest discover -s analysis/tests` ran 71 tests (the final polish added two Table 8 sign tests). `python verify.py` passed under Python 3.14.0 and 3.12.7 and regenerated `within_fold.csv`, `risk_audit.csv` and `r2_decision_curve.csv` byte for byte. `ruff check` passed on the Round 2 and paired-audit scripts, their tests, stages 41 to 43 and the verifier. `uvx --offline --with pypdf mypy` passed in three separate invocations: the four paired-audit and verification entry points, the three Round 2 Python scripts, and the stage 41 to 43 scripts. The stage 41 to 43 scripts had four type errors that were also present at `a6db01f`. Two were missing annotations on the `statuses` and `producers` dictionaries, one was `sys.stdout.reconfigure`, which the typed `TextIO` lacks (it is now called only when stdout is an `io.TextIOWrapper`), and one was `pypdf` not being installed in the isolated mypy environment (`--with pypdf` supplies it; no check was disabled). The `producers` annotation is `dict[str, list[str]]` because each artifact maps to a list of scripts. The PowerShell parser found no errors in `run_pipeline.ps1`, `build_paper.ps1` or `rebuild_prediction.ps1`.
+
+**Round 2 routes.** `.\run_pipeline.ps1 -SkipInstall -R2Cached` ran the three cached steps and left `r2_decision_curve.csv`, `r2_curve_figure.tex`, `r2_macros.tex` and `r2_results.tex` byte-identical, and combining `-R2Cached` with `-R2Refit` stopped with the documented error. `Rscript analysis/53_r2_refit.R` reused all 250 version 1.1 checkpoints in 9.5 s and rewrote `r2_refit_draws.csv` (MD5 `3bfd3716cb5330e7ffcafb42b953babd`) and `r2_refit_summary.csv` (MD5 `00068fba31f78719433b331f59c7d4f5`) unchanged. This replay reuses saved fits and is not a new refit. The first attempt of the 10-draw pilot command printed nothing for more than ten minutes and was stopped; no output changed. Its retry reused all 10 pilot checkpoints in 11 s and reproduced the saved pilot tables. The cause of the stall is unknown, and it resembles the intermittent runtime faults recorded in R2_REFIT.md. `Rscript analysis/54_r2_transfer.R --smoke` passed, and the full stage 54 replay (33 s) left all four public transfer tables byte-identical to their documented MD5 values and reproduced the MD5s of the locked model and both pre-label score files. Those private files stay in ignored `tmp/r2-transfer/`, and no weights, per-patient scores or patient identifiers were written to tracked paths.
+
+**Manuscript.** `.\build_paper.ps1` built a 34-page `paper/main.pdf`. Its final-pass check found no undefined reference or citation and no overfull box, and the captured build output contained no overfull box from any pass. The overview export rewrote `paper/figures/hydra_evidence_overview.pdf` from the unchanged SVG. Pages 25 to 28 were rendered and inspected, covering the refit provenance paragraph, Tables 6 to 8 and Figure 12; all stay inside the margins. Table 8 had printed one interval bound (matched control at the 15% threshold, saved value −1.186039e−05) as −0.0000. `signed` in `analysis/r2_paper.py` now keeps any nonzero value that would round to zero at four decimals at two significant digits, so the bound reads −0.000012 with its sign intact, and `test_r2_paper.py` checks that no printed contrast in the saved decision-curve table or the saved TeX is a signed zero. The rebuilt page 28 was inspected and the table stays inside the margins. `python analysis/43_review_pdf_audit.py` first failed because the T1 fonts store the fi, ff and fl ligatures as Cork code points, which Python's `\s` treats as whitespace, so the Round 2 captions could not match. The audit now maps those code points back to letters before collapsing whitespace, and it passed on all 34 pages with the Round 2 captions and quoted values present.
+
+**Provenance.** The documented `Rscript analysis/12_validate_outputs.R --manifest-only` command failed in the repository root because that branch skips `00_config.R` and could not find readr. It now adds `environment/R-library` to the library path when that folder exists. A first refresh in the order stages 41, 42, 18 and 12 passed: 36 linked claims and 22 citation keys, 186 maintained artifacts with verified producers, and a run manifest of 341 files covering every Round 2 script, test, document, generated paper file and aggregate table. Because this record and the validator changed afterwards, the same four stages were run again before the manifest-only checks recorded in the command log.

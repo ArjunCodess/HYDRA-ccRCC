@@ -61,3 +61,16 @@ These audits extend the revision after the entries above. They respond to the sa
 | Can a reader check these results without the R models? | `python verify.py` and CI regenerate both tables from the saved predictions. | The check does not refit models or validate the predictions themselves. |
 
 The audits are post hoc and exploratory. The one-gene prediction criterion still fails, and clinical utility is not evaluated. The main text, supplement, claim map, and source verification now cover them.
+
+## Round 2 exploratory analyses, 2026-12-22
+
+These analyses extend the revision after the entries above. They respond to the same concerns about contradictions, technical thoroughness and reproducibility, and no new reviewer statement is implied. They were designed after the Round 1 results were known and add no selection gate. The plan, the results and the open items are in [IMPROVEMENT_PLAN_R2.md](IMPROVEMENT_PLAN_R2.md).
+
+| Question | Added evidence | Remaining boundary |
+| --- | --- | --- |
+| Does the ridge-minus-clinical concordance gain survive refitting and resampling? | [R2_REFIT.md](R2_REFIT.md): 249 of 250 patient-bootstrap refits of a reduced clinical-plus-ridge model on raw counts, scored out of bag (seed 2026122101). The mean paired Harrell C difference was +0.0166 with a percentile range of −0.0127 to +0.0410. The Brier difference was centered near zero. | Percentiles show sensitivity, not confidence intervals. The model is reduced and is not a refit of HYDRA, so selection under refitting is untested. One cohort. |
+| Does a locked TCGA score transfer to other cohorts? | [R2_TRANSFER.md](R2_TRANSFER.md): E-MTAB-1980 (99 patients, 23 deaths) changed by +0.0349 (−0.0060 to +0.0773). GSE29609 (39 patients, 17 deaths) changed by −0.1670 (−0.2713 to −0.0791) in an assay-mismatch stress test (seed 2026122102). | Both cohorts were inspected before. Time origins are unverified, patient independence across cohorts is unverified, and GSE29609 does not test the biology. Not external validation, and no absolute-risk transfer. |
+| Do the saved risks show net benefit over clinical at fixed thresholds? | [R2_DECISION_CURVE.md](R2_DECISION_CURVE.md): six preset thresholds, with 4 of 30 contrasts against clinical excluding zero (seed 2026122103). | Pointwise intervals without multiplicity adjustment and conditional on saved, miscalibrated predictions. The thresholds are illustrative, and no clinical action is recommended. |
+| Can the new verification run on another operating system? | LF attributes, a canonical run-manifest contract, multiplication-based Brier squares with fixed output precision, and an Ubuntu plus Windows CI matrix ([VERIFY.md](VERIFY.md)). | A hosted run failed on the Round 1 commit, and its cause is not confirmed. Hosted CI for the integration commit is pending. |
+
+The one-gene prediction criterion still fails. These analyses do not establish transportability, calibration or clinical utility, and the author must still verify the AI-assisted draft. The workflow flags `-R2Refit`, `-R2Transfer` and `-R2Cached` and the manuscript generator `analysis/r2_paper.py` are documented in the README and in [REVIEW_ARTIFACT_SOURCES.md](REVIEW_ARTIFACT_SOURCES.md).
