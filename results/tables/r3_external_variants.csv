@@ -1,0 +1,4 @@
+variant,definition,uses_other_patients_in_cohort,n_variants_evaluated_against_outcomes_per_array_cohort,gse29609_orientations_evaluated
+H0,Round 2 within-sample percentile ranks over the shared universe,FALSE,3,2
+H1,Within-gene cross-sample percentile mapped to the TCGA training quantile of that panel gene,TRUE,3,2
+H2,Within-gene cohort z-score (location-scale),TRUE,3,2

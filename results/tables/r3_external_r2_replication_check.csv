@@ -1,0 +1,3 @@
+cohort,n_old,n_new,max_abs_diff_clinical,max_abs_diff_augmented
+GSE29609,39,39,0,4.440892099e-15
+E-MTAB-1980,99,99,0,3.552713679e-15

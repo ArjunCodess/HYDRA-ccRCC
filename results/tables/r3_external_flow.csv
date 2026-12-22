@@ -1,0 +1,15 @@
+cell,cohort,orientation,variant,analysis_label,n_covariate_rows,n_with_expression,n_valid_rank_vector,n_unsupported_covariates,n_scored,score_md5,n_valid_outcome_rows,n_paired,n_events_paired
+GSE29609|as_deposited|H0,GSE29609,as_deposited,H0,R2_replication,39,39,39,0,39,20f27171a04c80f83352ed28d95dc2a8,39,39,17
+GSE29609|flipped|H0,GSE29609,flipped,H0,sensitivity,39,39,39,0,39,0eb8e1a3551c2eba5240a86a9b644861,39,39,17
+E-MTAB-1980|as_deposited|H0,E-MTAB-1980,as_deposited,H0,R2_replication,101,101,101,2,99,a9bde2b6dbfe0c4ce0d02ba7ecd55cc1,99,99,23
+GSE29609|as_deposited|H1,GSE29609,as_deposited,H1,sensitivity,39,39,39,0,39,88fc987a86bbe28806e0d9a2acdcff33,39,39,17
+GSE29609|flipped|H1,GSE29609,flipped,H1,primary_harmonization_decided_orientation,39,39,39,0,39,d6b8233e70f182e40cc653e725c86a32,39,39,17
+E-MTAB-1980|as_deposited|H1,E-MTAB-1980,as_deposited,H1,primary_harmonization,101,101,101,2,99,c2c1c9963391fe572ac332630701f369,99,99,23
+GSE29609|as_deposited|H2,GSE29609,as_deposited,H2,sensitivity,39,39,39,0,39,1eea7f76402198ba52baeebbf5c9f989,39,39,17
+GSE29609|flipped|H2,GSE29609,flipped,H2,sensitivity,39,39,39,0,39,5358d65784517c9c29bc83e9f7093140,39,39,17
+E-MTAB-1980|as_deposited|H2,E-MTAB-1980,as_deposited,H2,sensitivity,101,101,101,2,99,b5c825858dc0e263b67ee124b18d621a,99,99,23
+CPTAC-3|as_deposited|H0,CPTAC-3,as_deposited,H0,primary_untouched,195,195,195,17,178,645cbe94dbb6c738c83edffc8464d4a5,171,171,30
+CPTAC-3|as_deposited|H1,CPTAC-3,as_deposited,H1,secondary_harmonization_check,195,195,195,17,178,d87f544cd46b28b0b69a01510043f6a2,171,171,30
+CPTAC-3|as_deposited|H2,CPTAC-3,as_deposited,H2,secondary_harmonization_check,195,195,195,17,178,080079a4aa7d75350a4291fdcb33b2df,171,171,30
+Dartmouth|as_deposited|H0|D1,Dartmouth,as_deposited,H0,secondary_D1_T_omitted,127,127,127,16,111,bbc5e16cda8639a238097900ebd7bc43,111,111,43
+Dartmouth|as_deposited|H0|D2,Dartmouth,as_deposited,H0,sensitivity_D2_stage_proxy_for_T,127,127,127,25,102,dbc8eb217442bd8feda45634122f7d0a,102,102,39

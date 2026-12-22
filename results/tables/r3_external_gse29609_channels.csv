@@ -1,0 +1,13 @@
+item,value
+n_samples_checked,39
+n_probes_noncontrol_complete,41675
+channel_labels_ch1_ch2_source2,Cy3 / Cy5 / Total RNA from pooled tumor RNA samples
+value_definition,-INV_VALUE: normalized Cy3/Cy5
+inv_value_definition,normalized log10 ratio Cy5/Cy3
+corr_value_vs_logratio_min,-1.000000
+corr_value_vs_logratio_max,-1.000000
+median_across_array_var_log2_cy3,0.232494
+median_across_array_var_log2_cy5,0.278394
+variance_ratio_cy3_over_cy5,0.835124
+reference_channel_by_variance,inconclusive
+s_O2_orientation,0

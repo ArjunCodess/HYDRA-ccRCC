@@ -1,0 +1,14 @@
+item,detail,estimate,lower,upper,n,valid_draws
+O1_metadata,"GSM733579 record: VALUE = -INV_VALUE (normalized Cy3/Cy5); INV_VALUE = normalized log10 ratio Cy5/Cy3; ch1 Cy3 = sample, ch2 Cy5 = pooled tumor RNA",NA,NA,NA,NA,NA
+O2_raw_channel_test,s_O2=0; see r3_external_gse29609_channels.csv,0,NA,NA,NA,NA
+O3_control_grade_Emtab_vs_TCGA,across-gene Spearman of grade associations,0.62673907,NA,NA,16180,NA
+O3_control_t_Emtab_vs_TCGA,across-gene Spearman of T associations,0.58584845,NA,NA,16180,NA
+O3_grade_GSE29609_vs_E-MTAB-1980,patient bootstrap 1000 draws seed 2026122201,-0.50400752,-0.50645801,-0.32712521,39,1000
+O3_grade_GSE29609_vs_TCGA-KIRC,patient bootstrap 1000 draws seed 2026122201,-0.54943669,-0.53772577,-0.37180103,39,1000
+O3_t_GSE29609_vs_E-MTAB-1980,patient bootstrap 1000 draws seed 2026122201,-0.36249345,-0.42338562,-0.11859008,39,1000
+O3_t_GSE29609_vs_TCGA-KIRC,patient bootstrap 1000 draws seed 2026122201,-0.3503019,-0.41348192,-0.093993959,39,1000
+O4_marker_median_grade_rho_GSE29609,11 proliferation markers in universe: MKI67 TOP2A CDK1 CCNB1 CCNB2 BUB1 AURKA PLK1 MCM2 PCNA CENPF,-0.59699152,NA,NA,NA,NA
+O4_marker_median_grade_rho_E-MTAB-1980,11 proliferation markers in universe: MKI67 TOP2A CDK1 CCNB1 CCNB2 BUB1 AURKA PLK1 MCM2 PCNA CENPF,0.33185259,NA,NA,NA,NA
+O4_marker_median_grade_rho_TCGA-KIRC,11 proliferation markers in universe: MKI67 TOP2A CDK1 CCNB1 CCNB2 BUB1 AURKA PLK1 MCM2 PCNA CENPF,0.23755357,NA,NA,NA,NA
+s_O3,pre-registered thresholds,-1,NA,NA,NA,NA
+decision_sign,decided_single_line_O3,-1,NA,NA,NA,NA
