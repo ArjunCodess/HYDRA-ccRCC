@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or its derived results, please cite it using the metadata in this file."
+type: software
+title: "HYDRA-ccRCC: Hardening Transcriptomic Prognostic Evidence in Clear Cell Renal Cell Carcinoma"
+abstract: >-
+  Code, protocol and audit tables for HYDRA, a computational-genomics
+  evidence-hardening study of tumor-normal transcriptomic associations in clear
+  cell renal cell carcinoma. Research use only; no clinical decision or patient
+  benefit was evaluated.
+authors:
+  - family-names: Prakash
+    given-names: Arjun Vijay
+repository-code: "https://github.com/ArjunCodess/HYDRA-ccRCC"
+license: MIT
+keywords:
+  - clear cell renal cell carcinoma
+  - prognostic modelling
+  - TCGA
+  - survival analysis
+  - reproducibility
