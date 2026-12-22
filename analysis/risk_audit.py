@@ -11,6 +11,7 @@ from statistics import mean
 
 HORIZON = 1095
 WEIGHT_CAPS = (None, 5, 2, 1.5)
+BRIER_CSV_DECIMALS = 14
 TABLES = Path(__file__).resolve().parents[1] / "results" / "tables"
 
 
@@ -102,6 +103,12 @@ def horizon_outcomes(predictions):
     return 1 - event_survival, censor_survival, targets, weights
 
 
+def squared_error(target, risk):
+    # Float exponentiation calls the platform libm pow, which can round differently.
+    residual = target - risk
+    return residual * residual
+
+
 def audit(repeats):
     for repeat, arms in sorted(repeats.items()):
         clinical = arms["clinical"]
@@ -115,12 +122,12 @@ def audit(repeats):
             supported = censor_survival > 0 and (
                 observed == 1 or any(pred.time >= HORIZON for pred in preds)
             )
-            clinical_losses = [(target - pred.risk) ** 2
+            clinical_losses = [squared_error(target, pred.risk)
                                for target, pred in zip(targets, preds)]
             clinical_mean_risk = mean(pred.risk for pred in preds)
             for strategy, arm in sorted(arms.items()):
                 risks = [arm[patient].risk for patient in patients]
-                losses = [(target - risk) ** 2 for target, risk in zip(targets, risks)]
+                losses = [squared_error(target, risk) for target, risk in zip(targets, risks)]
                 mean_risk = mean(risks)
                 for cap in WEIGHT_CAPS:
                     capped = weights if cap is None else [min(w, cap) for w in weights]
@@ -181,7 +188,13 @@ def main():
     with args.output.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
-        writer.writerows(rows)
+        for row in rows:
+            serialized = row.copy()
+            for field in ("brier", "clinical_brier", "delta_brier"):
+                value = row[field]
+                if value is not None:
+                    serialized[field] = f"{value:.{BRIER_CSV_DECIMALS}f}"
+            writer.writerow(serialized)
     print(f"Wrote {len(rows)} aggregate rows to {args.output}")
 
 
