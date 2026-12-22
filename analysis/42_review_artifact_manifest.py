@@ -14,6 +14,10 @@ ROOT = Path.cwd()
 DOC = ROOT / "docs/REVIEW_ARTIFACT_SOURCES.md"
 PREFIXES = {"T": "results/tables", "F": "results/figures", "P": "paper"}
 VERIFICATION_DATE = datetime.now(timezone.utc).date().isoformat()
+# Keep this allowlist in sync with .gitattributes and run_manifest.R.
+TEXT_SUFFIXES = {".R", ".bib", ".csv", ".log", ".md", ".ps1", ".py", ".sty",
+                 ".svg", ".tex", ".tsv", ".txt", ".yaml", ".yml"}
+HASH_CONTRACT = "artifact-bytes-v1"
 
 
 def expand_braces(value):
@@ -28,14 +32,23 @@ def sha256(path):
     path = ROOT / path
     if not path.is_file():
         return ""
+    canonical_text = path.suffix in TEXT_SUFFIXES or path.name in {".gitattributes", ".gitignore"}
     digest = hashlib.sha256()
+    pending_cr = b""
     with path.open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
+            if canonical_text:
+                block = pending_cr + block
+                pending_cr = b""
+                if block.endswith(b"\r"):
+                    block, pending_cr = block[:-1], b"\r"
+                block = block.replace(b"\r\n", b"\n")
             digest.update(block)
+    digest.update(pending_cr)
     return digest.hexdigest()
 
 
-producers = {}
+producers: dict[str, list[str]] = {}
 descriptions = {}
 for line in DOC.read_text(encoding="utf-8").splitlines():
     if not line.startswith("| `"):
@@ -86,6 +99,7 @@ maintained |= {"paper/figures/hydra_evidence_overview.pdf", "paper/main.pdf", "p
                "paper/review_candidate_table.tex", "paper/evidence_matrix.tex",
                "paper/benchmark_table.tex", "paper/ridge_spec_table.tex", "paper/paired_audit.tex",
                "paper/paired_macros.tex",
+               "paper/r2_curve_figure.tex", "paper/r2_macros.tex", "paper/r2_results.tex",
                "results/tables/review_artifact_sources.csv", "results/tables/review_artifact_coverage.txt"}
 missing = sorted(maintained - set(producers))
 assert not missing, "Maintained artifacts lack a producer in the verified map: " + "; ".join(missing)
@@ -103,7 +117,7 @@ if log.is_file():
 rows = []
 for artifact in sorted(maintained):
     for producer in sorted(set(producers[artifact])):
-        rows.append({"artifact": artifact, "producer": producer,
+        rows.append({"artifact": artifact, "producer": producer, "hash_contract": HASH_CONTRACT,
                      "artifact_sha256": sha256(artifact), "producer_sha256": sha256(producer),
                      "source_description": descriptions.get(producer, "See verified stage dependency map."),
                      "source_map_sha256": sha256(DOC.relative_to(ROOT)),

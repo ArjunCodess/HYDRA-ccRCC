@@ -15,9 +15,9 @@ root = Path.cwd()
 validation_path = root / "docs/REVIEW_VALIDATION.md"
 validation = validation_path.read_text(encoding="utf-8")
 with (root / "results/tables/revision_command_log.csv").open(encoding="utf-8-sig", newline="") as stream:
-    statuses = {}
-    for command in csv.DictReader(stream):
-        statuses.setdefault(command["command"].strip(), set()).add(int(command["exit_status"]))
+    statuses: dict[str, set[int]] = {}
+    for record in csv.DictReader(stream):
+        statuses.setdefault(record["command"].strip(), set()).add(int(record["exit_status"]))
 table_start = validation.index("| Command | Observed exit statuses |")
 table_end = validation.index("\n## Author confirmation record", table_start)
 command_table = ["| Command | Observed exit statuses |", "| --- | --- |"]
@@ -35,7 +35,8 @@ keys = set(re.findall(r"@\w+\s*\{\s*([^,]+),", bib))
 cited = {key.strip() for group in re.findall(r"\\cite\w*\{([^}]+)\}", all_text) for key in group.split(",")}
 assert cited <= keys, f"Undefined citation keys: {cited - keys}"
 macros = {}
-for name in ("results_macros.tex", "review_macros.tex", "limitations_macros.tex", "plate_macros.tex"):
+for name in ("results_macros.tex", "review_macros.tex", "limitations_macros.tex", "plate_macros.tex",
+             "r2_macros.tex"):
     source = (root / "paper" / name).read_text(encoding="utf-8")
     for key, value in re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", source):
         assert key not in macros, f"Duplicate generated macro: {key}"
@@ -54,9 +55,13 @@ for cohort, same, mapped in (("E-MTAB-1980", "EmSame", "EmMapped"),
 # stage 48 supplies replacements and the caption identifies their scope.
 for key in macros:
     all_text = re.sub(r"\\" + key + r"\b", lambda _: macros[key], all_text)
-assert not re.search(r"\\(?:Review\w+|Limit\w+|MappedDeg|ReproDeg|MainSurvival|SensitivityPass|StrictGenes|HighGenes)\b", all_text)
+assert not re.search(r"\\(?:Review\w+|Limit\w+|Rtwo\w+|MappedDeg|ReproDeg|MainSurvival|SensitivityPass|StrictGenes|HighGenes)\b", all_text)
 for target in re.findall(r"\\(?:input|includegraphics)(?:\[[^]]*\])?\{([^}]+)\}", main + supplement):
-    assert (root / "paper" / target).is_file(), f"Missing LaTeX dependency: {target}"
+    # LaTeX's \input adds .tex to an extensionless name, as in \input{r2_curve_figure}.
+    candidates = [root / "paper" / target]
+    if not Path(target).suffix:
+        candidates.append(root / "paper" / f"{target}.tex")
+    assert any(path.is_file() for path in candidates), f"Missing LaTeX dependency: {target}"
 assert main.count(r"\includegraphics") == 3, "The main manuscript must contain exactly three figures."
 assert re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", main)[0] == "figures/hydra_evidence_overview.pdf"
 assert main.index("figures/hydra_evidence_overview.pdf") < main.index(r"\section{Introduction}")
@@ -73,6 +78,8 @@ assert len({c["claim_id"] for c in claims}) == len(claims)
 for claim in claims:
     if claim["claim_id"] in {"A1", "A2", "A3", "A4"}:
         audit_check = "paired audit checks in verify.py"
+    elif claim["claim_id"] in {"N1", "N2", "N3"}:
+        audit_check = "Round 2 wording checks in r2_paper.py and test_r2_paper.py"
     else:
         audit_check = "numerical assertions in test_candidate_ledger.R"
     for source in claim["evidence"].split(";"):
