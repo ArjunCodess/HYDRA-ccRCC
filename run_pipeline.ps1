@@ -5,7 +5,10 @@ param(
   [ValidateRange(1, 5)][int]$NestedWorkers = 1,
   [switch]$R2Refit,
   [switch]$R2Transfer,
-  [switch]$R2Cached
+  [switch]$R2Cached,
+  [switch]$R3FullRefit,
+  [switch]$R3External,
+  [switch]$R3Baselines
 )
 
 $ErrorActionPreference = "Stop"
@@ -30,14 +33,17 @@ function Find-Rscript {
 function Invoke-PythonStep {
   param(
     [string]$Step,
-    [string[]]$StepArgs = @()
+    [string[]]$StepArgs = @(),
+    [switch]$Isolated
   )
 
   Write-Host ""
   Write-Host "==> $Step"
-  & python $Step @StepArgs
+  $interpreterFlags = if ($Isolated) { @("-I") } else { @() }
+  & python @interpreterFlags $Step @StepArgs
   $exitCode = $LASTEXITCODE
-  [pscustomobject]@{command = "python $Step $($StepArgs -join ' ')".Trim(); exit_status = $exitCode; completed_utc = [DateTime]::UtcNow.ToString('o')} |
+  $recordedPython = (@("python") + $interpreterFlags) -join ' '
+  [pscustomobject]@{command = "$recordedPython $Step $($StepArgs -join ' ')".Trim(); exit_status = $exitCode; completed_utc = [DateTime]::UtcNow.ToString('o')} |
     Export-Csv -LiteralPath "results/tables/revision_command_log.csv" -Append -NoTypeInformation
   if ($exitCode -ne 0) { throw "Pipeline step failed: $Step" }
 }
@@ -59,6 +65,20 @@ function Invoke-RStep {
   $previousJitLevel = $env:R_ENABLE_JIT
   Remove-Item Env:R_GC_MEM_GROW -ErrorAction SilentlyContinue
   $env:R_ENABLE_JIT = "0"
+  # Round 3 stages were run and validated with a C locale and single-threaded BLAS; the two
+  # count-heavy ones also with a larger initial R heap, as in Round 2.
+  $r3Env = [ordered]@{}
+  if ($Step -like "analysis/*r3_*") {
+    $r3Env["LC_ALL"] = "C"; $r3Env["OMP_NUM_THREADS"] = "1"; $r3Env["OPENBLAS_NUM_THREADS"] = "1"
+  }
+  if ($Step -in @("analysis/r3_full_refit.R", "analysis/r3_baselines.R")) {
+    $r3Env["R_NSIZE"] = "5000000"; $r3Env["R_VSIZE"] = "500M"
+  }
+  $previousR3Env = @{}
+  foreach ($name in $r3Env.Keys) {
+    $previousR3Env[$name] = [Environment]::GetEnvironmentVariable($name)
+    [Environment]::SetEnvironmentVariable($name, $r3Env[$name])
+  }
   if ($Step -eq "analysis/22_nested_cv.R") { $env:HYDRA_NULL_SIMS = "0" }
   $scriptArgs = @($Step) + $StepArgs
   $recordedCommand = "Rscript $($scriptArgs -join ' ')"
@@ -78,10 +98,12 @@ function Invoke-RStep {
     if ($null -eq $previousNullSetting) { Remove-Item Env:HYDRA_NULL_SIMS -ErrorAction SilentlyContinue }
     else { $env:HYDRA_NULL_SIMS = $previousNullSetting }
   }
+  foreach ($name in $r3Env.Keys) { [Environment]::SetEnvironmentVariable($name, $previousR3Env[$name]) }
   $ErrorActionPreference = $previousPreference
 
   if ($Step -eq "analysis/22_nested_cv.R") { $recordedCommand = "HYDRA_NULL_SIMS=0 $recordedCommand" }
   $recordedCommand = "R_ENABLE_JIT=0 $recordedCommand"
+  if ($r3Env.Count) { $recordedCommand = (($r3Env.Keys | ForEach-Object { "$_=$($r3Env[$_])" }) -join ' ') + " $recordedCommand" }
   [pscustomobject]@{command = $recordedCommand; exit_status = $exitCode; completed_utc = [DateTime]::UtcNow.ToString('o')} |
     Export-Csv -LiteralPath "results/tables/revision_command_log.csv" -Append -NoTypeInformation
 
@@ -185,6 +207,25 @@ if ($R2Refit) {
 if ($R2Transfer) {
   $steps += @("analysis/tests/test_r2_transfer.R", "analysis/54_r2_transfer.R")
 }
+# Round 3 routes are opt-in. A default run reuses the saved results/tables/r3_*.csv aggregates.
+if ($R3FullRefit) {
+  $steps += @("analysis/tests/r3_full_refit_test.R", "analysis/r3_full_refit.R")
+}
+if ($R3Baselines) {
+  $steps += @("analysis/tests/test_r3_baselines.R", "analysis/r3_baselines.R")
+}
+if ($R3External) {
+  # The downloads write to ignored tmp/r3-external/. r3_external_search.py is a dated network
+  # snapshot and is deliberately not part of this route.
+  $steps += @(
+    "analysis/r3_external_download_cptac3.py",
+    "analysis/r3_external_download_dartmouth.py",
+    "analysis/r3_external_gse29609_channels.py",
+    "analysis/tests/test_r3_external.R",
+    "analysis/r3_external_orientation.R",
+    "analysis/r3_external_run.R"
+  )
+}
 $steps += $r2CachedSteps
 $steps += @(
   "analysis/48_normalization_report.R",
@@ -200,6 +241,8 @@ $steps += @(
   "analysis/49_plate_de_sensitivity.R",
   "analysis/tests/test_limitations_sensitivity.R",
   "analysis/tests/test_plate_sensitivity.R",
+  # Formats the saved Round 3 aggregates, and the stage 13, 24 and 46 GSE29609 tables, for the paper.
+  "analysis/paper_round3.py",
   "analysis/39_candidate_ledger.R",
   "analysis/40_review_figures.R",
   "analysis/45_evidence_overview.py",
@@ -214,10 +257,14 @@ $steps += @(
 )
 
 if ($R2Cached) {
-  if ($ForceDownload -or $R2Refit -or $R2Transfer) {
-    throw "-R2Cached cannot be combined with -ForceDownload, -R2Refit or -R2Transfer."
+  if ($ForceDownload -or $R2Refit -or $R2Transfer -or $R3FullRefit -or $R3External -or $R3Baselines) {
+    throw "-R2Cached cannot be combined with -ForceDownload, -R2Refit, -R2Transfer, -R3FullRefit, -R3External or -R3Baselines."
   }
   $steps = $r2CachedSteps
+}
+
+if ($R3External -and -not $R2Transfer -and -not $R2Cached -and -not (Test-Path -LiteralPath "tmp/r2-transfer/locked_model.rds")) {
+  throw "-R3External needs the locked Round 2 model tmp/r2-transfer/locked_model.rds. Run with -R2Transfer first or in the same command."
 }
 
 if ($StartAt) {
@@ -245,6 +292,14 @@ foreach ($step in $steps) {
   } elseif ($step -eq "analysis/31_nested_selection_benchmark.R") {
     & (Join-Path (Get-Location) "rebuild_prediction.ps1") -Workers 1 -RscriptPath $rscript
     if (-not $?) { throw "Per-fold benchmark rebuild failed." }
+  } elseif ($step -eq "analysis/r3_full_refit.R") {
+    # One worker takes about twice as long and gives identical tables.
+    Invoke-RStep -RscriptPath $rscript -Step $step -StepArgs @("--workers", "2")
+  } elseif ($step -eq "analysis/r3_baselines.R") {
+    # Any worker count gives identical tables (docs/R3_BASELINES.md).
+    Invoke-RStep -RscriptPath $rscript -Step $step -StepArgs @("--workers", "2")
+  } elseif ($step -like "analysis/r3_external_*.py") {
+    Invoke-PythonStep -Step $step -Isolated
   } elseif ($step -eq "analysis/risk_audit.py") {
     Invoke-PythonStep -Step $step -StepArgs @("--reference", "results/tables/nested_benchmark_repeat_metrics.csv")
   } elseif ($step.EndsWith(".py")) {
@@ -256,5 +311,5 @@ foreach ($step in $steps) {
 
 Write-Host ""
 Write-Host "Pipeline complete."
-[pscustomobject]@{command = "run_pipeline.ps1 (SkipInstall=$SkipInstall; ForceDownload=$ForceDownload; NestedWorkers=$NestedWorkers; StartAt=$StartAt; R2Refit=$R2Refit; R2Transfer=$R2Transfer; R2Cached=$R2Cached)"; exit_status = 0; completed_utc = [DateTime]::UtcNow.ToString('o')} |
+[pscustomobject]@{command = "run_pipeline.ps1 (SkipInstall=$SkipInstall; ForceDownload=$ForceDownload; NestedWorkers=$NestedWorkers; StartAt=$StartAt; R2Refit=$R2Refit; R2Transfer=$R2Transfer; R2Cached=$R2Cached; R3FullRefit=$R3FullRefit; R3External=$R3External; R3Baselines=$R3Baselines)"; exit_status = 0; completed_utc = [DateTime]::UtcNow.ToString('o')} |
   Export-Csv -LiteralPath "results/tables/revision_command_log.csv" -Append -NoTypeInformation

@@ -6,7 +6,9 @@ checks every Python file, runs `unittest discover -s analysis/tests` and regener
 analysis/within_fold.py, analysis/risk_audit.py and analysis/r2_decision_curve.py
 twice each in concurrent, isolated temporary workspaces. Regenerated tables must
 match each other and the committed tables byte for byte after normalizing line
-endings. R fits are not run.
+endings. The unit tests include the checks of the saved Round 3 tables
+(analysis/tests/test_r3_tables.py, test_r3_full_refit.py, test_r3_external_python.py).
+R fits are not run.
 """
 import argparse
 import hashlib
@@ -79,6 +81,11 @@ def regenerate(name, attempt, scratch):
 if digest(root / INPUT) != args.input_sha256:
     fail(f"input hash mismatch for {INPUT}: expected {args.input_sha256}, got {digest(root / INPUT)}")
 print(f"ok input {digest(root / INPUT)} {INPUT}")
+
+# Round 3 aggregate tables: hashes are recorded here and pinned, with schema and consistency checks,
+# by analysis/tests/test_r3_tables.py, which the unit-test step below runs.
+for table in sorted(root.glob("results/tables/r3_*.csv")):
+    print(f"ok table {digest(table)} {table.relative_to(root).as_posix()}")
 
 sources = sorted(root.glob("*.py")) + sorted(root.glob("analysis/**/*.py"))
 for source in sources:
