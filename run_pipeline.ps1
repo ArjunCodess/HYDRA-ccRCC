@@ -2,7 +2,10 @@ param(
   [switch]$ForceDownload,
   [switch]$SkipInstall,
   [string]$StartAt = "",
-  [ValidateRange(1, 5)][int]$NestedWorkers = 1
+  [ValidateRange(1, 5)][int]$NestedWorkers = 1,
+  [switch]$R2Refit,
+  [switch]$R2Transfer,
+  [switch]$R2Cached
 )
 
 $ErrorActionPreference = "Stop"
@@ -57,7 +60,15 @@ function Invoke-RStep {
   Remove-Item Env:R_GC_MEM_GROW -ErrorAction SilentlyContinue
   $env:R_ENABLE_JIT = "0"
   if ($Step -eq "analysis/22_nested_cv.R") { $env:HYDRA_NULL_SIMS = "0" }
-  & $RscriptPath $Step @StepArgs
+  $scriptArgs = @($Step) + $StepArgs
+  $recordedCommand = "Rscript $($scriptArgs -join ' ')"
+  if ($Step -eq "analysis/tests/test_run_manifest.R") {
+    # The standalone test avoids the analysis configuration and needs the local library.
+    $expression = ".libPaths(c('environment/R-library', .libPaths())); source('$Step')"
+    $scriptArgs = @("-e", $expression)
+    $recordedCommand = "Rscript -e `"$expression`""
+  }
+  & $RscriptPath @scriptArgs
   $exitCode = $LASTEXITCODE
   if ($null -eq $previousGcGrowth) { Remove-Item Env:R_GC_MEM_GROW -ErrorAction SilentlyContinue }
   else { $env:R_GC_MEM_GROW = $previousGcGrowth }
@@ -69,7 +80,6 @@ function Invoke-RStep {
   }
   $ErrorActionPreference = $previousPreference
 
-  $recordedCommand = "Rscript $Step $($StepArgs -join ' ')"
   if ($Step -eq "analysis/22_nested_cv.R") { $recordedCommand = "HYDRA_NULL_SIMS=0 $recordedCommand" }
   $recordedCommand = "R_ENABLE_JIT=0 $recordedCommand"
   [pscustomobject]@{command = $recordedCommand; exit_status = $exitCode; completed_utc = [DateTime]::UtcNow.ToString('o')} |
@@ -117,18 +127,11 @@ function Invoke-NestedCV {
   Invoke-RStep -RscriptPath $RscriptPath -Step "analysis/22_nested_cv.R"
 }
 
-$rscript = Find-Rscript
-
-if ($ForceDownload) {
-  $env:HYDRA_FORCE_DOWNLOAD = "1"
-} else {
-  Remove-Item Env:HYDRA_FORCE_DOWNLOAD -ErrorAction SilentlyContinue
-}
-
-Write-Host "HYDRA-ccRCC reproducible pipeline"
-Write-Host "Rscript: $rscript"
-& $rscript --version
-
+$r2CachedSteps = @(
+  "analysis/r2_decision_curve.py",
+  "analysis/r2_curve_figure.py",
+  "analysis/r2_paper.py"
+)
 $steps = @()
 if (-not $SkipInstall) {
   $steps += @("analysis/00_install_packages.R")
@@ -139,6 +142,7 @@ $steps += @(
   "analysis/tests/test_nested_benchmark.R",
   "analysis/tests/test_frozen_normalization.R",
   "analysis/tests/test_null_checkpointing.R",
+  "analysis/tests/test_run_manifest.R",
   "analysis/01_download_tcga.R",
   "analysis/02_download_geo_manifest.R",
   "analysis/02_download_geo.R",
@@ -173,7 +177,16 @@ $steps += @(
   "analysis/31_nested_selection_benchmark.R",
   "analysis/within_fold.py",
   "analysis/risk_audit.py",
-  "analysis/paired_figure.py",
+  "analysis/paired_figure.py"
+)
+if ($R2Refit) {
+  $steps += @("analysis/tests/test_r2_refit.R", "analysis/53_r2_refit.R")
+}
+if ($R2Transfer) {
+  $steps += @("analysis/tests/test_r2_transfer.R", "analysis/54_r2_transfer.R")
+}
+$steps += $r2CachedSteps
+$steps += @(
   "analysis/48_normalization_report.R",
   "analysis/32_published_signature_benchmark.R",
   "analysis/34_evidence_display.R",
@@ -200,11 +213,30 @@ $steps += @(
   "analysis/12_validate_outputs.R"
 )
 
+if ($R2Cached) {
+  if ($ForceDownload -or $R2Refit -or $R2Transfer) {
+    throw "-R2Cached cannot be combined with -ForceDownload, -R2Refit or -R2Transfer."
+  }
+  $steps = $r2CachedSteps
+}
+
 if ($StartAt) {
   $startIndex = [Array]::IndexOf($steps, $StartAt)
   if ($startIndex -lt 0) { throw "Unknown resume stage: $StartAt" }
   $steps = $steps[$startIndex..($steps.Count - 1)]
   Write-Host "Resuming at $StartAt; prior-stage outputs must already be validated."
+}
+
+Write-Host "HYDRA-ccRCC reproducible pipeline"
+if (-not $R2Cached) {
+  $rscript = Find-Rscript
+  if ($ForceDownload) {
+    $env:HYDRA_FORCE_DOWNLOAD = "1"
+  } else {
+    Remove-Item Env:HYDRA_FORCE_DOWNLOAD -ErrorAction SilentlyContinue
+  }
+  Write-Host "Rscript: $rscript"
+  & $rscript --version
 }
 
 foreach ($step in $steps) {
@@ -224,5 +256,5 @@ foreach ($step in $steps) {
 
 Write-Host ""
 Write-Host "Pipeline complete."
-[pscustomobject]@{command = "run_pipeline.ps1 (SkipInstall=$SkipInstall; ForceDownload=$ForceDownload; NestedWorkers=$NestedWorkers; StartAt=$StartAt)"; exit_status = 0; completed_utc = [DateTime]::UtcNow.ToString('o')} |
+[pscustomobject]@{command = "run_pipeline.ps1 (SkipInstall=$SkipInstall; ForceDownload=$ForceDownload; NestedWorkers=$NestedWorkers; StartAt=$StartAt; R2Refit=$R2Refit; R2Transfer=$R2Transfer; R2Cached=$R2Cached)"; exit_status = 0; completed_utc = [DateTime]::UtcNow.ToString('o')} |
   Export-Csv -LiteralPath "results/tables/revision_command_log.csv" -Append -NoTypeInformation
