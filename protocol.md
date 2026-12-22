@@ -11,9 +11,10 @@ Three secondary questions ask whether survival associations agree across cohorts
 - TCGA-KIRC RNA-seq STAR counts and clinical data provide discovery expression and survival data.
 - The primary TCGA table retains the highest raw-count library-depth tumor aliquot per patient, breaking ties by barcode; the same rule is applied to normal aliquots. The paired tumor--normal DE sensitivity uses patients with both selected sample types.
 - GSE40435 and GSE53757 provide paired tumor-normal expression replication.
-- GSE29609 provides a small external survival-direction stress test.
+- GSE29609 provides a small external survival-direction stress test. Round 3 found its deposited expression sign very probably inverted, which supersedes the as-deposited survival-direction results (see Round 3).
 - E-MTAB-1980 provides the larger external survival evaluation.
 - Round 2 reuses TCGA-KIRC, E-MTAB-1980 and GSE29609 only as exploratory, previously inspected data (see below). They are not untouched validation cohorts.
+- Round 3 adds CPTAC-3 clear cell RCC (GDC open access; the only cohort not inspected before its specification was locked) and the Dartmouth Renal Tumor Bank (GEO GSE337928; a transport probe under documented departures from the locked contract). Both are public, and neither enters selection or training.
 - HPA v25.1 and Aran et al. consensus purity estimates support composition analyses.
 
 The current candidate definition is a reviewer-driven reanalysis. External outcomes do not enter the selection rule, but the cohorts had been inspected in earlier project versions, so the revised set is not described as prospectively frozen or blindly validated.
@@ -96,7 +97,7 @@ Three analyses were designed after the Round 1 results were known, so all are po
 
 - A separate TCGA-trained clinical-plus-rank-expression ridge is built on the sorted intersection of uniquely annotated symbols across TCGA, GSE29609 and E-MTAB-1980 (minimum 500, pinned `org.Hs.eg.db` 3.23.1). Percentile ranks are computed within each sample, so no target-cohort centering, recalibration or imputation is used. Up to 200 features are chosen from TCGA variance only. The clinical terms are age, grade 3/4 versus 1/2 and T3/T4 versus T1/T2.
 - The model and scoring contract are frozen, and target scores are written and hashed before any outcome is joined. Paired Harrell C and its difference use 1,000 patient bootstrap draws within each cohort, conditional on the locked TCGA fits.
-- Both cohorts were inspected in stages 13, 14, 24 and 46. E-MTAB-1980 supplies the deposited observation period in months with alive/dead status, and its time origin is unverified. GSE29609 is a two-channel array measured relative to a pooled tumor reference, with unverified time unit and origin. It serves only as an assay-mismatch stress test. No absolute-risk transfer is attempted.
+- Both cohorts were inspected in stages 13, 14, 24 and 46. E-MTAB-1980 supplies the deposited observation period in months with alive/dead status, and its time origin is unverified. GSE29609 is a two-channel array measured relative to a pooled tumor reference, with unverified time unit and origin. It was treated in Round 2 as an assay-mismatch stress test, a reading that Round 3 supersedes. No absolute-risk transfer is attempted.
 - Exact accession overlap across cohorts is checked and is zero. This does not establish patient independence.
 
 **C. Decision curves on the saved risks (`analysis/r2_decision_curve.py`, seed 2026122103).**
@@ -106,6 +107,38 @@ Three analyses were designed after the Round 1 results were known, so all are po
 - Thresholds are illustrative scenarios and are not mapped to any decision. Calibration extensions must fit each calibrator inside its outer training set.
 
 Workflow flags `-R2Refit` and `-R2Transfer` opt in to stages 53 and 54, which read raw local cohort inputs, while `-R2Cached` reruns only the decision-curve, figure and paper-table steps. These analyses use research-use-only language and give no evidence of clinical utility. Full HYDRA refitting with calibrated uncertainty, held-out institutions or plates, an untouched cohort with verified identity and endpoint, independent recalibration and prospective evaluation remain future work.
+
+## Round 3 exploratory analyses (2026-12-22)
+
+Round 3 followed a red-team review of the revised paper ([R3_REDTEAM.md](docs/R3_REDTEAM.md)). All three analyses are post hoc relative to Rounds 1 and 2, add no selection gate, leave the HYDRA selection rule, the nested benchmark and the acceptance criterion unchanged, and report no clinical recommendation. They are not confirmatory: TCGA-KIRC, E-MTAB-1980 and GSE29609 were inspected earlier. Full specifications and checks are in [R3_FULL_REFIT.md](docs/R3_FULL_REFIT.md), [R3_EXTERNAL.md](docs/R3_EXTERNAL.md) and [R3_BASELINES.md](docs/R3_BASELINES.md). Every interval conditions on what its document states and is unadjusted for multiplicity.
+
+**Specification timing and its caveats.** Each specification was written before the corresponding full run. The documents record what had been seen first, and these records, not this summary, govern.
+
+- *Refit (A).* Specification `r3-full-refit-1` and its `r3_spec()` were fixed before any comparative result was computed or read, and only the status, timing and memory use of a pilot were inspected. Version 1.1 changed one runtime-fault rule before any comparative metric of either version was read, after two version 1 runs showed that a transient DESeq2 fault changed some draws; both version 1 runs were archived unread, and both full runs used version 1.1. The number of bootstrap draws was set on runtime grounds alone.
+- *External (B).* Sections 1.1 to 1.5 of the external document were written before any CPTAC-3 or Dartmouth expression value or outcome field was read by analysis code. Disclosed beforehand: aggregate GDC and PDC metadata for CPTAC-3 (event counts, marginal grade and T-category counts), and the GEO header marginals of GSE337928. Sections 1.6 (Dartmouth) and 1.7 (the GSE29609 orientation rule) were added later the same day, before scoring and before any GSE29609 survival evaluation in this package. The author of the rule had been told the red-team's survival-direction counts before writing it, and the rule uses none of them.
+- *Baselines (C).* Specification `r3-baselines-1` was frozen after a level scan (no fit, no metric) and after a bootstrap pilot whose comparative metrics were seen, so it was frozen before the full runs but not before every number was seen. Two implementation points were settled from consistency checks against stored predictions, not from comparative metrics.
+
+**A. Selection-aware bootstrap refit (seed 2026122201).**
+
+- Every data-dependent TCGA step of the benchmark's HYDRA and ridge arms (count filter, tumor-versus-normal DESeq2 fit and frozen size factors, reproducible-DEG filter, survival screen, gates and evidence score, ridge tuning, clinical Cox model, three-year risk) is repeated on the full 517-patient cohort and on each of 60 patient bootstraps. The two fixed GEO limma tables, the symbol map, the thresholds, the aliquot rule and the complete-case rule are not refitted. The 72 selected normals are a reference panel and are not resampled with their patients.
+- The primary metric is the Harrell optimism-corrected concordance difference, HYDRA minus clinical. Secondary metrics are the ridge arm's difference and the three-year IPCW Brier differences. Estimators are apparent, Harrell, .632, .632+ and out-of-bag. Intervals are location-shifted bootstrap percentile intervals (Noma et al., 2021), which can undercover; the out-of-bag range is a sensitivity range and not a confidence interval. A metric is reported only if at least 95% of the draws are valid, and failed draws are kept without redrawing.
+- Faithfulness is checked: with stage 31's training patients and folds the code reproduces the stored repeat 1, fold 1 predictions exactly. Two independent full runs in separate directories must produce byte-identical tables.
+
+**B. Untouched-cohort evaluation, orientation and harmonization (seeds 2026122102 and 2026122201).**
+
+- The Round 2 locked TCGA model (a run gate checks its MD5) is not refitted. Scores are computed and hashed before any outcome field is joined. The primary CPTAC-3 evaluation (variant H0, the Round 2 contract unchanged) is one comparison, and no success threshold is set.
+- For the two array cohorts at most two harmonization variants are allowed in addition to the baseline: H1 within-gene quantile alignment to the TCGA training scale (the primary harmonization) and H2 within-gene z-scoring (a sensitivity). Both use other patients in the same cohort, so they cannot score a single patient. Variant choice is justified only by expression-only diagnostics, and no tuning follows an outcome. Dartmouth has no T category and a reduced gene universe, so it is scored with T omitted (primary for that cohort) and with AJCC stage III/IV as a proxy for T (sensitivity), under a rank adaptation fixed beforehand. It is a transport probe and not a replication.
+- The GSE29609 orientation rule reads no survival field. It combines the GEO sample record, a raw Agilent channel test, and across-gene associations of expression with grade and T category against E-MTAB-1980 and TCGA-KIRC, with a positive-control condition and fixed thresholds, plus a fixed list of proliferation markers as supporting evidence. If the two main lines agree the orientation is that sign, if they conflict or are both silent it is unresolved, and a single non-silent line is used and labelled as such. The decided sign is applied in one loader before ranking. The association bootstrap retries a draw that raises a transient error on the same resampled indices and stops the run if a draw keeps failing, so none is dropped.
+- Outcomes are evaluated in 14 cells: six for GSE29609 (two orientations by three variants), three for E-MTAB-1980, three for CPTAC-3 and two for Dartmouth. All are reported.
+- The orientation is inferred from data; it conflicts with the deposited sample record and is not confirmed by the data submitters. The as-deposited GSE29609 survival analyses of stages 13, 24 and 46, the Round 2 GSE29609 transfer, the candidate ledger rows and the paper statements built on them are superseded by this finding and were not recomputed in Round 3.
+
+**C. Stage and grade baselines (seeds 20260756 and 2026122201).**
+
+- Same 517 patients, event-stratified folds, endpoint, horizon and metrics as stage 31, with the folds taken from the stored stage-31 assignment and checked against regeneration. Baselines are AJCC stage, grade, stage plus grade, two "-like" models fitted in-fold on the components that exist (pT, pN, pM and grade), and the age, sex, stage and grade model refitted.
+- No published score is reproduced: tumor size, necrosis and performance status are not in the TCGA-KIRC files, and no point table was verified. The "-like" models must not be described as SSIGN or Leibovich scores. NX and MX are not recoded to N0 and M0.
+- Layer 2 adds the Round 2 reduced ridge-expression pipeline to the same covariates in the same folds, so each difference is attributable to expression. Intervals are 1,000 patient bootstraps shared by all arms, conditional on the predictions.
+
+Workflow flags `-R3FullRefit`, `-R3Baselines` and `-R3External` opt in to these stages, `-R2Cached` rejects them, and a default run reuses the saved `results/tables/r3_*.csv` aggregates. Patient-level and downloaded files stay under ignored `tmp/r3-*` directories. `python verify.py` checks the saved Round 3 tables offline. These analyses use research-use-only language and give no evidence of clinical utility.
 
 ## External survival evaluation
 
