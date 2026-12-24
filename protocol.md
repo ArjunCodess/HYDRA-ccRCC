@@ -140,6 +140,30 @@ Round 3 followed a red-team review of the revised paper ([R3_REDTEAM.md](docs/R3
 
 Workflow flags `-R3FullRefit`, `-R3Baselines` and `-R3External` opt in to these stages, `-R2Cached` rejects them, and a default run reuses the saved `results/tables/r3_*.csv` aggregates. Patient-level and downloaded files stay under ignored `tmp/r3-*` directories. `python verify.py` checks the saved Round 3 tables offline. These analyses use research-use-only language and give no evidence of clinical utility.
 
+## Round 4 exploratory analyses (2026-12-23 to 2026-12-24)
+
+Round 4 adds seven scientific packages, an environment package and an artifact package. The specification, [R4_SPEC.md](docs/R4_SPEC.md), was frozen at git HEAD `f7905208ddc3b0b86045375c951423a8351ee8a0` before any Round 4 comparative result was computed. Parameters it left open are recorded as dated amendments appended to it. Existing results had already been inspected, so every Round 4 analysis is exploratory. The HYDRA selection rule, the nested benchmark, the acceptance criterion and its failure are unchanged, no selection gate is added, no clinical recommendation is made, and the work supports research use only.
+
+| Package | Seed | Question | Record |
+|---|---|---|---|
+| `nulls` | 2026122301 | 22-gene list against uniform and matched gene lists; eligible ridge panel against random panels and all-QC ridge | [R4_NULLS.md](docs/R4_NULLS.md) |
+| `metrics` | 2026122302 | Uno's C, IPCW AUC, calibration | [R4_METRICS.md](docs/R4_METRICS.md) |
+| `endpoints` | 2026122303 | Pathologic M0; DSS and PFI; cumulative incidence | [R4_ENDPOINTS.md](docs/R4_ENDPOINTS.md) |
+| `refit` | 2026122304 (new randomness only; fits keep the Round 3 streams) | Round 3 refit extended to 500 draws; selection stability | [R4_REFIT.md](docs/R4_REFIT.md) |
+| `reordering` | 2026122305 | Recurrence of patient-pair ranking changes | [R4_REORDERING.md](docs/R4_REORDERING.md) |
+| `external` | 2026122306 | 14 transfer cells rebuilt, both GSE29609 orientations, CPTAC-3 precision and simulation, accession search, RECA-EU | [R4_EXTERNAL.md](docs/R4_EXTERNAL.md) |
+| `inference` | 2026122307 | Inventory of contrasts and Holm families | [R4_INFERENCE.md](docs/R4_INFERENCE.md) |
+
+**Timing and what had been seen.** The package records govern. The points that limit how the results can be read are these.
+
+- *WP3 `endpoints`.* The pre-specification was written before any WP3 model was fitted and has three dated amendments. After the first aggregation, with the other arms' results (including all M0 results) already seen, a repair that skipped an unused risk step was written for failed DSS and PFI ridge folds. A separate damaged input cache was found and the 41 affected folds recomputed. The repair was then withdrawn, because a repaired cell showed that the overflow was a diverged fit. The original rule applies: the DSS and PFI ridge refits are suppressed, and no result from the repaired cells was aggregated or reported.
+- *WP4 `refit`.* The details were fixed before any Round 4 fit on the TCGA data. A machine-fault check was added after the run finished and its results were on disk; it changes no result.
+- *WP5 `reordering`.* Its amendment was written after the WP4 results were known and after the synthetic tests and a synthetic timing run, but before any WP5 quantity was computed from the TCGA predictions.
+- *WP6 `external`.* Parameters were set after the Round 3 results had been read and before the new bootstrap and simulation steps computed anything. The RECA-EU contract was frozen before any vital status, survival time or follow-up value was read.
+- *WP7 `inference`.* Retrospective: every Round 3 and Round 4 estimate and interval had been read before the amendment. Holm adjustment within a family does not restore confirmatory status, and error across families and rounds is not controlled.
+
+Only CPTAC-3 and RECA-EU were not inspected before their analyses were locked, and both have been inspected since. No Docker or other container is provided; the environment is pinned by `renv.lock`, `requirements-lock.txt` and `environment/r4/restore.R`. Workflow switches `-R4Refit`, `-R4Reordering`, `-R4Nulls`, `-R4Metrics`, `-R4Endpoints`, `-R4External` and `-R4Inference` opt in to the packages, `-R2Cached` rejects them, and a default run reuses the saved `results/tables/r4_*.csv` aggregates. Patient-level files and checkpoints stay under ignored `tmp/r4/`.
+
 ## External survival evaluation
 
 - GSE29609 uses univariable continuous-expression Cox models because it contains 39 samples and 17 events.
