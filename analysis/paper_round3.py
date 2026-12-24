@@ -6,7 +6,8 @@ in results/tables. It writes, with LF line endings:
 
 * paper/r3_macros.tex          numbers quoted in main.tex and supplement.tex (\\Rthree...);
 * paper/r3_table_{estimands,baselines,orientation}.tex  the three main-text tables;
-* paper/r3_results.tex         Round 3 supplementary tables;
+* paper/r3_results.tex         Round 3 supplementary tables (the 60-draw refit table is replaced
+                               by the 500-draw table of analysis/paper_round4.py);
 * paper/r3_transfer_figure.tex the external-transfer figure (LaTeX picture);
 * results/tables/gse29609_orientation_views.csv
                                GSE29609 gene-level survival results as deposited and with
@@ -728,24 +729,6 @@ for rule, label in (("complete_rule", "Complete rule"), ("survival_only", "Survi
     funnel_table.append(" & ".join([label, count(f["present"]), count(f["dep_same"]), count(f["cor_same"]),
                                     f"{f['dep_fdr'][0]}/{f['dep_fdr'][1]}", f"{f['cor_fdr'][0]}/{f['cor_fdr'][1]}"]) + r" \\")
 
-refit_table = []
-LABELS = {"apparent": "Apparent (full-cohort fit)", "harrell_optimism_corrected": "Harrell optimism-corrected (primary)",
-          "bootstrap_632": ".632", "bootstrap_632plus": ".632+", "oob_mean": "OOB mean (range, not a CI)"}
-for contrast, arm in (("hydra_minus_clinical", "HYDRA"), ("ridge_minus_clinical", "Ridge")):
-    for estimator, label in LABELS.items():
-        cells_out = []
-        for metric in ("c", "brier3"):
-            row = refit[contrast, metric, estimator]
-            text = signed(num(row["estimate"]))
-            if row["interval_low"] != "NA":
-                text += f" [{signed(num(row['interval_low']))}, {signed(num(row['interval_high']))}]"
-            cells_out.append(text)
-        refit_table.append(" & ".join([arm if estimator == "apparent" else "", label, *cells_out]) + r" \\")
-    if arm == "HYDRA":
-        refit_table.append(r"\midrule")
-top_genes = sorted(selection, key=lambda row: (-int(row["draws_selected"]), row["symbol"]))
-selection_text = ", ".join(f"{row['symbol']} {row['draws_selected']}" for row in top_genes if int(row["draws_selected"]) >= 3)
-
 layer1_rows = []
 for base, key in BASES.items():
     label = {k: lab for lab, k in baseline_rows}[key]
@@ -852,25 +835,6 @@ supp_lines = [
     *external_table,
     r"\bottomrule",
     r"\end{tabular}}",
-    r"\end{table}",
-    "",
-    r"\begin{table}[htbp]",
-    r"\centering",
-    r"\caption{Selection-aware bootstrap refit of the full TCGA pipeline, arm minus clinical ("
-    + M["RefitDraws"] + r" bootstraps plus the full-cohort fit, all valid; seed " + M["RefitSeed"]
-    + r"). Brackets are location-shifted bootstrap percentile intervals, which ignore the uncertainty of the optimism "
-    r"estimate and can undercover; the OOB row gives a percentile range across draws. For Brier, negative favors the "
-    r"expression arm. HYDRA genes selected in at least three draws: " + selection_text + r".}",
-    r"\label{tab:refit-r3}",
-    r"\footnotesize",
-    r"\setlength{\tabcolsep}{3pt}",
-    r"\begin{tabular}{llcc}",
-    r"\toprule",
-    r"Arm & Estimator & Harrell $C$ difference & 3-year Brier difference \\",
-    r"\midrule",
-    *refit_table,
-    r"\bottomrule",
-    r"\end{tabular}",
     r"\end{table}",
     "",
     r"\begin{table}[htbp]",

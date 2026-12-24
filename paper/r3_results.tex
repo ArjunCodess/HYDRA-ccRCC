@@ -113,31 +113,6 @@ GSE29609 sign reversed & inspected & H2 & 39/17 & 0.770 & 0.815 & $+0.0442$ [$-0
 
 \begin{table}[htbp]
 \centering
-\caption{Selection-aware bootstrap refit of the full TCGA pipeline, arm minus clinical (60 bootstraps plus the full-cohort fit, all valid; seed 2026122201). Brackets are location-shifted bootstrap percentile intervals, which ignore the uncertainty of the optimism estimate and can undercover; the OOB row gives a percentile range across draws. For Brier, negative favors the expression arm. HYDRA genes selected in at least three draws: SPATA18 10, CYFIP2 6, CRYL1 5, HHLA2 5, DONSON 4, KL 3, VWF 3.}
-\label{tab:refit-r3}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llcc}
-\toprule
-Arm & Estimator & Harrell $C$ difference & 3-year Brier difference \\
-\midrule
-HYDRA & Apparent (full-cohort fit) & $+0.0223$ & $-0.0072$ \\
- & Harrell optimism-corrected (primary) & $+0.0119$ [$-0.0010$, $+0.0337$] & $-0.0019$ [$-0.0152$, $+0.0053$] \\
- & .632 & $+0.0089$ [$-0.0041$, $+0.0307$] & $-0.0013$ [$-0.0146$, $+0.0058$] \\
- & .632+ & $+0.0081$ [$-0.0049$, $+0.0298$] & $-0.0007$ [$-0.0140$, $+0.0065$] \\
- & OOB mean (range, not a CI) & $+0.0011$ [$-0.0323$, $+0.0274$] & $+0.0021$ [$-0.0137$, $+0.0152$] \\
-\midrule
-Ridge & Apparent (full-cohort fit) & $+0.0535$ & $-0.0189$ \\
- & Harrell optimism-corrected (primary) & $+0.0401$ [$+0.0130$, $+0.0670$] & $-0.0126$ [$-0.0290$, $-0.0018$] \\
- & .632 & $+0.0346$ [$+0.0075$, $+0.0615$] & $-0.0108$ [$-0.0272$, $-0.0001$] \\
- & .632+ & $+0.0333$ [$+0.0062$, $+0.0603$] & $-0.0100$ [$-0.0264$, $+0.0008$] \\
- & OOB mean (range, not a CI) & $+0.0236$ [$+0.0010$, $+0.0412$] & $-0.0061$ [$-0.0154$, $+0.0047$] \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-\centering
 \caption{Stored benchmark arms minus each baseline, on the saved out-of-fold predictions. The stored arms carry age, sex, stage and grade whatever the baseline, so gains over the weaker baselines largely reflect those covariates. The last column is the within-fold version of the expression increment in Table~\ref{tab:baselines} (point estimate only).}
 \label{tab:baselines-stored}
 \footnotesize
