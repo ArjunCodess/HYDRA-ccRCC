@@ -1,4 +1,4 @@
-"""Write the conference-version macros, evidence scorecard and funnel schematic.
+"""Write the conference-version macros, evidence scorecard, funnel schematic and extra tables.
 
 Run python analysis/paper_final.py from any directory, after analysis/paper_round4.py.
 It uses the Python standard library only, draws no random numbers, reads only aggregate
@@ -7,10 +7,13 @@ CSVs in results/tables, and writes, with LF line endings:
 * paper/final_macros.tex          numbers quoted only in the conference versions (\\Final...);
 * paper/final_table_scorecard.tex what holds and what qualifies it, one row per finding;
 * paper/final_funnel_figure.tex   gate counts and downstream checks, with no project or author name;
+* paper/final_table_cohorts.tex   each cohort, its role and its patient and death counts;
+* paper/final_table_benchmark.tex the selector benchmark arms and the published comparator;
+* paper/final_table_audit.tex     corrected and harmed pairs beside the high-risk calibration gap;
 * paper/blind/*.tex               copies of generated tables for the double-blind builds, with the
                                   procedure name and repository paths replaced.
 
-The script stops if the tables no longer support the wording in paper/chil_main.tex,
+The script stops if the tables no longer support the wording in paper/chil2027.tex,
 paper/workshop.tex and the front matter of paper/main.tex.
 """
 import csv
@@ -24,6 +27,9 @@ PAPER = ROOT / "paper"
 MACROS = PAPER / "final_macros.tex"
 SCORECARD = PAPER / "final_table_scorecard.tex"
 FUNNEL = PAPER / "final_funnel_figure.tex"
+COHORTS = PAPER / "final_table_cohorts.tex"
+BENCHMARK = PAPER / "final_table_benchmark.tex"
+AUDIT = PAPER / "final_table_audit.tex"
 INPUTS = (
     "ledger_funnel_counts.csv",
     "r4_refit_stability.csv",
@@ -42,6 +48,9 @@ INPUTS = (
     "r2_refit_draws.csv",
     "r4_nulls_reference_summary.csv",
     "nested_benchmark_predictions.csv",
+    "nested_cohort_exclusions.csv",
+    "published_signature_summary.csv",
+    "risk_audit.csv",
 )
 # Generated LaTeX inputs that name the procedure; the double-blind builds read the copies.
 BLINDED = (
@@ -124,9 +133,137 @@ def counts(inventory):
     }
 
 
+def table(caption, label, spec, head, body, wide=True):
+    """One booktabs table float; wide tables span both columns in the two-column build."""
+    return [
+        *HEADER,
+        r"\begin{table}[tbp]",
+        r"\centering",
+        rf"\caption{{{caption}}}",
+        rf"\label{{{label}}}",
+        r"\footnotesize",
+        r"\setlength{\tabcolsep}{%dpt}" % (5 if wide else 3),
+        rf"\begin{{tabular}}{{{spec}}}",
+        r"\toprule",
+        head,
+        r"\midrule",
+        *body,
+        r"\bottomrule",
+        r"\end{tabular}",
+        r"\end{table}",
+    ]
+
+
+def cohort_table():
+    """Cohorts, their roles and counts, each read from a saved table."""
+    cohorts = {row["dataset"]: row for row in read("cohort_dictionary.csv")}
+    nested = one(read("nested_cohort_exclusions.csv"), reason="complete_case")
+    external = read("r3_external_metrics.csv")
+    reca = one(read("r4_external_recaeu_metrics.csv"), analysis="primary_pathologic_T", metric="delta_c")
+
+    def cell(key):
+        return one(external, cell=key, metric="delta_c")
+
+    cptac, gse, emtab = (cell(f"{name}|as_deposited|H0") for name in ("CPTAC-3", "GSE29609", "E-MTAB-1980"))
+    d1, d2 = (cell(f"Dartmouth|as_deposited|H0|{variant}") for variant in ("D1", "D2"))
+
+    def people(name):
+        row = cohorts[name]
+        return f"{count(row['patients'])} / {count(row['events'])}"
+
+    require({"the external score cells match the cohort dictionary":
+             int(gse["events"]) == int(cohorts["GSE29609"]["events"])
+             and int(emtab["events"]) == int(cohorts["E-MTAB-1980"]["events"])})
+    rows = [
+        r"\multicolumn{3}{l}{\emph{Discovery and internal estimates}} \\",
+        f"TCGA-KIRC tumors & selection and survival models & {people('TCGA-KIRC tumors')} \\\\",
+        f"\\quad complete cases & all internal prediction & {count(nested['n'])} / {count(nested['deaths'])} \\\\",
+        f"TCGA-KIRC normals & discovery contrast & {count(cohorts['TCGA-KIRC normals']['patients'])} / -- \\\\",
+        f"GSE40435 & tumor--normal replication & {count(cohorts['GSE40435']['patients'])} / -- \\\\",
+        f"GSE53757 & tumor--normal replication & {count(cohorts['GSE53757']['patients'])} / -- \\\\",
+        r"\midrule\multicolumn{3}{l}{\emph{Locked score; outcomes not inspected before locking}} \\",
+        f"CPTAC-3 & primary external test & {count(cptac['n'])} / {count(cptac['events'])} \\\\",
+        f"ICGC RECA-EU & found later; scored once & {count(reca['n'])} / {count(reca['deaths'])} \\\\",
+        r"\midrule\multicolumn{3}{l}{\emph{Deviating or previously inspected}} \\",
+        f"Dartmouth & T category absent & {count(d1['n'])} / {count(d1['events'])}; "
+        f"{count(d2['n'])} / {count(d2['events'])} \\\\",
+        f"E-MTAB-1980 & inspected earlier & {people('E-MTAB-1980')} \\\\",
+        f"GSE29609 & inspected; sign disputed & {people('GSE29609')} \\\\",
+        r"\midrule\multicolumn{3}{l}{\emph{Supporting checks only}} \\",
+        f"TRACERx Renal & region sampling & {people('TRACERx Renal')} \\\\",
+        f"CheckMate 025 & treatment interaction & {people('CheckMate 025')} \\\\",
+    ]
+    return table(
+        "Cohorts and their roles. Entries are patients / deaths. Dartmouth lists its two documented variants "
+        "(T omitted; AJCC stage for T). E-MTAB-1980 contributes "
+        f"{count(emtab['n'])} patients to the locked-score test because two lack numeric grade.",
+        "tab:cohorts", r"@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}"
+        r">{\raggedright\arraybackslash}p{0.21\linewidth}@{}",
+        r"Cohort & Role & $n$ / deaths \\", rows, wide=False)
+
+
+def benchmark_table():
+    """Selector arms on identical splits, plus the published ClearCode34 comparator."""
+    arms = {row["strategy"]: row for row in read("nested_benchmark_summary.csv")}
+    clear = one(read("published_signature_summary.csv"), cohort="TCGA-KIRC", arm="clinical_plus_clearcode34")
+    labels = (("hydra", "One gene, full recipe (\\sysname{})"), ("survival_only", "One gene, survival screen only"),
+              ("de_only", "One gene, tumor--normal screen only"), ("matched_control", "One expression-matched control gene"),
+              ("ridge_eligible", "Ridge on all replicated genes"))
+    require({"only ridge clears the 0.01 size rule": all(
+        (float(arms[key]["mean_delta_c"]) >= 0.01) == (key == "ridge_eligible") for key, _ in labels)})
+    rows = [f"Clinical model alone & -- & {float(arms['clinical']['mean_c']):.3f} & reference & reference & "
+            f"{float(arms['clinical']['mean_calibration_slope']):.2f} \\\\"]
+    for key, label in labels:
+        row = arms[key]
+        genes = "all" if key == "ridge_eligible" else count(row["distinct_genes"])
+        rows.append(
+            f"{label} & {genes} & {float(row['mean_c']):.3f} & "
+            f"{interval(row, 'mean_delta_c', 'patient_bootstrap_ci_low', 'patient_bootstrap_ci_high')} & "
+            f"{interval(row, 'mean_delta_brier3', 'patient_bootstrap_brier_ci_low', 'patient_bootstrap_brier_ci_high')} & "
+            f"{float(row['mean_calibration_slope']):.2f} \\\\")
+    rows.append(
+        f"ClearCode34 score (published genes)$^{{a}}$ & {count(clear['genes_used'])} & {float(clear['c_index']):.3f} & "
+        f"{interval(clear, 'delta_c', 'delta_c_ci_low', 'delta_c_ci_high')} & {signed(clear['delta_brier3'])} & "
+        f"{float(clear['calibration_slope']):.2f} \\\\")
+    return table(
+        "Selector benchmark: every arm adds expression to the same clinical model on the same patients and ten "
+        "repeats of five folds, with selection rerun on training folds. ``Genes'' counts distinct genes chosen "
+        "across folds. Intervals resample patients with predictions fixed. $^{a}$Signed-expression adaptation, not "
+        "a selector; its interval also ranks patients across repeats and is not directly comparable.",
+        "tab:selectors", r"@{}lrcccc@{}",
+        r"Arm & Genes & $C$ & $\Delta C$ [95\% interval] & $\Delta$ Brier, 3 yr [95\% interval] & Slope \\", rows)
+
+
+def audit_table():
+    """Pairs corrected and harmed within fitted folds, beside the high-risk-third calibration gap."""
+    within = {row["strategy"]: row for row in read("within_fold.csv")}
+    risk = [row for row in read("risk_audit.csv") if row["weight_cap"] == "none" and row["risk_group"] == "high"]
+    gaps = {}
+    for row in risk:
+        gaps.setdefault(row["strategy"], []).append(100 * float(row["calibration_gap"]))
+    gaps = {name: sum(values) / len(values) for name, values in gaps.items()}
+    require({"every strategy underpredicts in the highest clinical-risk third":
+             all(value < 0 for value in gaps.values()) and len(gaps) == 6})
+    labels = (("hydra", "\\sysname{} gene"), ("survival_only", "Survival-only gene"), ("de_only", "Tumor--normal-only gene"),
+              ("matched_control", "Matched control gene"), ("ridge_eligible", "Ridge, replicated genes"))
+    rows = [f"Clinical model & -- & -- & -- & reference & ${gaps['clinical']:+.2f}$ \\\\"]
+    for key, label in labels:
+        row = within[key]
+        share = 100 * (float(row["gain"]) + float(row["loss"]))
+        rows.append(f"{label} & {share:.1f}\\% & {count(row['corrections'])} & {count(row['harms'])} & "
+                    f"{interval(row, 'delta_c', 'delta_c_ci_low', 'delta_c_ci_high')} & ${gaps[key]:+.2f}$ \\\\")
+    return table(
+        "Paired audits of the saved predictions, against the clinical model. Pairs are compared only when one fitted "
+        f"model scored both patients; {count(within['hydra']['comparable_pairs'])} comparable pairs are summed over ten "
+        "repeats and reuse patients. Gap: mean predicted minus Kaplan--Meier three-year risk in the highest third of "
+        "clinical risk, in percentage points (negative is underprediction; no interval).",
+        "tab:audit", r"@{}lrrrcr@{}",
+        r"Strategy & Reordered & Corrected & Harmed & $\Delta C$ within fold [95\% interval] & Gap, high \\", rows)
+
+
 def blind_copy(text):
     """Replace the procedure name and repository file names in one generated LaTeX input."""
-    text = text.replace("HYDRA", r"\sysname{}")
+    text = re.sub(r"(?<![A-Za-z])HYDRA(?![A-Za-z])", lambda _: r"\sysname{}", text)
     return re.sub(r"\\path\{[^}]*\}|\\texttt\{[^}]*\.csv\}", lambda _: NOTES, text)
 
 
@@ -294,6 +431,9 @@ def main():
         r"\end{figure}",
     ]
 
+    extra = ((COHORTS, cohort_table()), (BENCHMARK, benchmark_table()), (AUDIT, audit_table()))
+    for path, lines in extra:
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     MACROS.write_text("\n".join(HEADER + [rf"\newcommand{{\Final{k}}}{{{v}}}" for k, v in macros.items()]) + "\n",
                       encoding="utf-8", newline="\n")
     SCORECARD.write_text("\n".join(scorecard) + "\n", encoding="utf-8", newline="\n")
@@ -304,7 +444,7 @@ def main():
         path = PAPER / "blind" / name
         path.write_text(blind_copy((PAPER / name).read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
         blind.append(path)
-    for path in (MACROS, SCORECARD, FUNNEL, *blind):
+    for path in (MACROS, SCORECARD, FUNNEL, COHORTS, BENCHMARK, AUDIT, *blind):
         print(f"Wrote {path.relative_to(ROOT).as_posix()}")
 
 

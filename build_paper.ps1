@@ -1,7 +1,8 @@
 param(
-  # main (default): the long paper, as before. chil: blinded CHIL-style version with supplement.
-  # workshop: blinded 4-page version. *-camera: the de-anonymised variants. all: main, chil, workshop.
-  [ValidateSet("main", "chil", "workshop", "chil-camera", "workshop-camera", "all")]
+  # main (default): the long paper, as before. chil2027: blinded CHIL 2027 submission (official
+  # jmlr template) with supplement. workshop: blinded 4-page version. *-camera: the de-anonymised
+  # variants (not committed). all: main, chil2027, workshop.
+  [ValidateSet("main", "chil2027", "workshop", "chil2027-camera", "workshop-camera", "all")]
   [string[]]$Target = @("main")
 )
 
@@ -36,6 +37,14 @@ function Invoke-PaperBuild {
     Invoke-PaperCommand $bibtex.Source @($JobName) 'bibliography'
     Invoke-PaperCommand $pdflatex.Source $arguments 'second pass'
     Invoke-PaperCommand $pdflatex.Source $arguments 'final pass'
+    # lineno stores line positions in the aux file, so margin line numbers in two-column
+    # builds are only placed correctly once that file stops changing between passes.
+    $aux = Join-Path $paperDir "$JobName.aux"
+    for ($extra = 1; $extra -le 4; $extra++) {
+      $before = (Get-FileHash -LiteralPath $aux).Hash
+      Invoke-PaperCommand $pdflatex.Source $arguments "settling pass $extra"
+      if ((Get-FileHash -LiteralPath $aux).Hash -eq $before) { break }
+    }
     $finalLog = Get-Content -LiteralPath (Join-Path $paperDir "$JobName.log") -Raw
     if ($finalLog -match 'undefined (references|citations)|Citation.+undefined|Reference.+undefined|multiply[ -]defined|Overfull \\hbox') {
       throw "$JobName still has undefined or duplicate references, undefined citations or overflowing text."
@@ -49,7 +58,7 @@ function Invoke-PaperBuild {
   Write-Host "Built paper/$JobName.pdf"
 }
 
-if ($Target -contains 'all') { $Target = @('main', 'chil', 'workshop') }
+if ($Target -contains 'all') { $Target = @('main', 'chil2027', 'workshop') }
 
 if ($Target -contains 'main') {
   Invoke-PaperCommand (Get-Command python).Source @('analysis/45_evidence_overview.py') 'overview export'
@@ -60,9 +69,9 @@ if ($Target -ne 'main') {
 }
 foreach ($name in $Target) {
   switch ($name) {
-    'chil' { Invoke-PaperBuild 'chil_main' 'chil_main' 'chil_main.tex' }
+    'chil2027' { Invoke-PaperBuild 'chil2027' 'chil2027' 'chil2027.tex' }
     'workshop' { Invoke-PaperBuild 'workshop' 'workshop' 'workshop.tex' }
-    'chil-camera' { Invoke-PaperBuild 'chil_main' 'chil_main_camera' '\def\cameraready{}\input{chil_main.tex}' }
+    'chil2027-camera' { Invoke-PaperBuild 'chil2027' 'chil2027_camera' '\def\cameraready{}\input{chil2027.tex}' }
     'workshop-camera' { Invoke-PaperBuild 'workshop' 'workshop_camera' '\def\cameraready{}\input{workshop.tex}' }
   }
 }

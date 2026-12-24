@@ -331,8 +331,8 @@ draw_tracerx <- function() {
   expect_near(fixed, 0.985, 0.0005, "TRACERx fixed median")
   expect_near(changing, 0.863, 0.0005, "TRACERx changing median")
   labels <- c(
-    fixed_subset_regions = "98.5%   [76.6–100]",
-    size_matched_39 = "86.3%   [77.8–93.1]"
+    fixed_subset_regions = "98.5%   [76.6 to 100]",
+    size_matched_39 = "86.3%   [77.8 to 93.1]"
   )
   subtitles <- c(
     fixed_subset_regions = "39 patients fixed. Region changes. Across genes.",

@@ -1,0 +1,258 @@
+% CHIL 2027 submission, official PMLR/JMLR template (jmlr.cls, jmlrutils.sty copied unmodified).
+% Double-blind by default; the camera-ready build defines \cameraready before \input.
+% Do not change margins, fonts or spacing: CHIL desk-rejects altered templates.
+\documentclass[pmlr,twocolumn,10pt]{jmlr}
+
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage[switch]{lineno}
+
+\input{conf_blind.tex}
+% The class cites by author and year; the shared supplement uses \cite.
+\let\cite\citep
+
+\jmlrvolume{LEAVE UNSET}
+\jmlryear{2027}
+\jmlrsubmitted{LEAVE UNSET}
+\jmlrpublished{LEAVE UNSET}
+\jmlrworkshop{Conference on Health, Inference, and Learning (CHIL) 2027}
+
+\title[Auditing Transcriptomic Survival Models]{What Survives an Audit? Development and Evaluation of\titlebreak
+  Transcriptomic Prediction Models for Overall Survival\titlebreak in Clear Cell Renal Cell Carcinoma}
+
+\ifblind
+\author{\Name{Anonymous Authors}\\ \addr Affiliation withheld for double-blind review}
+\jmlrauthors{Anonymous Authors}
+\else
+\author{\Name{Arjun Vijay {Prakash}}\\ \addr Affiliation to be confirmed}
+\fi
+
+\hypersetup{pdfauthor={},pdfsubject={},pdfkeywords={},
+  pdftitle={What survives an audit? Transcriptomic prediction of overall survival in ccRCC}}
+
+% Generated tables and figures are written for a single column; this spans them across both.
+\newcommand{\spanfloat}[1]{\begingroup
+  \renewenvironment{table}[1][t]{\begin{table*}[##1]}{\end{table*}}%
+  \renewenvironment{figure}[1][t]{\begin{figure*}[##1]}{\end{figure*}}%
+  #1\endgroup}
+
+% Float placement only (no change to margins, fonts or spacing): let full-width floats share
+% pages with text and avoid sparse float pages.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
+
+% Items shown in the main text, so the supplement skips its copy.
+\def\selectioninmain{}
+
+\ifblind\linenumbers\fi
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Transcriptomic prognostic signatures are often proposed from one pass of gene selection. We develop and evaluate models of overall survival in clear cell renal cell carcinoma (\NestedPatients\ complete-case TCGA patients, \NestedEvents\ deaths) and audit one common recipe, tumor--normal differential expression followed by survival screening, by refitting every data-dependent step under resampling. The audit is reusable: selection-aware refits, random-panel nulls, paired ranking and risk audits, a locked score for external tests, an outcome-free orientation check, and claim-to-source links for generated numbers. Expression carries prognostic signal: ridge regression raises within-fold concordance by \RfourWithinRidge\ (95\% interval \RfourWithinRidgeLow\ to \RfourWithinRidgeHigh, fits fixed) and expression adds over stage and grade (unadjusted). The limits are equally clear. One selected gene adds no resolved gain and fails our pre-set criterion; \RfourRefitDraws\ full-pipeline refits picked \RfourStabDistinct\ different genes; random same-size panels reach about \FinalPanelRatio\ of the ridge gain; and after Holm adjustment neither the refitted ridge gain nor any positive external result remains significant. A score locked before these cohorts were opened added \RthreeCptacDelta\ in CPTAC-3 (\RthreeCptacDeaths\ deaths) and \RfourRecaDelta\ in ICGC RECA-EU (\RfourRecaDeaths\ deaths; interval including zero). The only external result surviving adjustment is negative, in an older cohort whose expression sign appears reversed, which we infer but cannot confirm. The analyses are exploratory and for research use only.
+\end{abstract}
+
+\begin{keywords}
+prognostic models; survival analysis; reproducibility; gene expression; evaluation
+\end{keywords}
+
+\section{Introduction}\label{sec:intro}
+A gene can separate tumor from normal kidney without improving a prognosis that already uses stage and grade. Many discovery pipelines nevertheless filter genes by tumor--normal differential expression, screen the survivors for association with survival, and report a short list. Each step is defensible, and the output often looks convincing: genes that replicate across cohorts, hazard ratios that stay significant after clinical adjustment, and a cross-validated gain for some model. The difficulty is that these summaries do not say how much of the list depends on the particular patients sampled, whether the filter matters, or whether the gain holds where the model was not built.
+
+We study one such recipe in clear cell renal cell carcinoma (ccRCC), called \sysname\ here: six gates of expression replication, clinically adjusted survival models and effect-size thresholds, ending in a shortlist of \HighGenes\ genes, from which a prediction model adds one gene, or all replicated genes, to clinical covariates. The name denotes a procedure, not a new algorithm. The question is what evidence a reader should ask for before believing such a recipe. Our answer is a set of checks, each aimed at one way a signature can look stronger than it is, applied to our own recipe without sparing its failures.
+
+The methods are established and we claim no methodological novelty. The contributions are empirical results and a reusable way of producing and checking them:
+(i) refitting differential expression, every gate and model tuning shows how much of a shortlist belongs to the sampled patients;
+(ii) same-size random panels reach about \FinalPanelRatio\ of the ridge gain, so the gain cannot be credited to the tumor--normal filter;
+(iii) ridge regression on replicated genes gains over a clinical model within fitted folds, and a second, reduced pipeline adds over stage or stage plus grade but not resolvably over richer clinical models;
+(iv) behind a pooled change, thousands of patient pairs are corrected and harmed, and few consistently across refits;
+(v) an expression-versus-grade comparison exposes a probable sign reversal in a public two-channel cohort without reading outcomes;
+(vi) a frozen score was scored once in each of two cohorts not inspected before locking, and neither establishes transport; and
+(vii) claim-to-source links with file hashes, stop-on-mismatch table generators, a multiplicity inventory and a TRIPOD+AI self-assessment that records unmet items make the audit traceable.
+Negative and null results are part of the evidence and are reported beside the positive ones (Table~\ref{tab:scorecard}).
+
+\section{Related work}\label{sec:related}
+SSIGN \citep{frank_ssign_2002} and the Leibovich model \citep{leibovich_progression_2003} are standard clinical scores for ccRCC after nephrectomy. Both need tumor size and necrosis, which the TCGA-KIRC files used here lack, so we can only fit models on the components that are present. The TCGA consortium described the molecular landscape of the disease \citep{tcga_kirc_2013}. Molecular classifiers such as ClearCode34 carry prognostic value \citep{brooks_clearcode34_2014}, and multiregion sequencing shows that a single biopsy may not represent a tumor \citep{gerlinger_multiregion_2012,fernandez_sanroman_tracerx_2025}.
+
+Several lines of work explain why a single-pass signature can mislead. In breast cancer, many random gene signatures are associated with outcome \citep{venet_random_2011}, so association alone is weak evidence that a particular list matters. Gene selection must sit inside resampling when performance is estimated \citep{simon_pitfalls_2003}; bootstrap optimism correction and the .632+ estimator address the resulting bias \citep{harrell_multivariable_1996,efron_tibshirani_632_1997}. Pooling predictions across cross-validation rounds can bias discrimination, and pair-based designs avoid it by comparing only observations scored together \citep{airola_cv_auc_2011,montoya_perez_tlpo_2019}. Reclassification measures separate favorable from unfavorable movement in predicted risk \citep{pencina_reclassification_2008}, and censoring-weighted Brier scores are standard for survival predictions \citep{graf_brier_1999,gerds_brier_2006}. Discrimination, calibration and net benefit answer different questions \citep{steyerberg_performance_2010,uno_cstat_2011,vickers_dca_2006}. REMARK \citep{mcshane_remark_2005}, TRIPOD+AI \citep{collins_tripod_ai_2024} and PROBAST \citep{wolff_probast_2019} set reporting and risk-of-bias expectations.
+
+Our aim differs from proposing another signature. We combine these established tools on one set of patients, folds and pairs, keep the generated numbers linked to their sources, and report which claims survive.
+
+\section{Data, design and estimands}\label{sec:design}
+\subsection{Cohorts and patient handling}
+All data are public and de-identified (Table~\ref{tab:cohorts}). TCGA-KIRC expression and clinical data were retrieved from the Genomic Data Commons \citep{colaprico_tcgabiolinks_2016}. The \OriginalTumorSamples\ tumor aliquots came from \TumorPatients\ patients; for each patient and sample type we kept the aliquot with the greatest library depth, with a deterministic tie break. \NestedExcluded\ patients were excluded from prediction analyses because each lacked one required field (\ExcludeGrade\ grade, \ExcludeStage\ stage, \ExcludeAge\ age) or had survival time recorded as zero (\ExcludeTime), leaving \NestedPatients\ patients and \NestedEvents\ deaths. GSE40435 and GSE53757 \citep{barrett_geo_2013} supply tumor--normal pairs for expression replication only. E-MTAB-1980 and GSE29609 \emph{had been inspected} in earlier rounds, so their results are exploratory. CPTAC-3 had not been used or inspected when the external score was frozen; its death count, but no survival time, was seen in public metadata while scouting. ICGC RECA-EU \citep{scelo_recaeu_2014} was found by a later search, after the CPTAC-3 result, and was scored once under a contract frozen before its outcomes were read. Dartmouth (GSE337928) records no T category and lacks part of the gene universe, so it was scored only under documented deviations.
+\input{final_table_cohorts.tex}
+
+\subsection{The audited recipe}
+The six gates are drawn in Figure~\ref{fig:funnel} (Appendix~\ref{apd:displays}). \emph{Discovery} compares tumor with normal kidney by DESeq2 \citep{love_deseq2_2014} after requiring at least ten counts in ten samples (FDR $<0.05$, $|\log_2\mathrm{FC}|\ge1$). \emph{Replication} requires the same direction in both array cohorts, analyzed with patient-blocked limma \citep{ritchie_limma_2015}, and nominal support in at least one. \emph{Adjusted survival} fits a Cox model \citep{cox_1972} per gene with age, sex, AJCC stage and grade (G1--2 against G3--4). A \emph{covariate-sensitivity} gate requires concordant support in models that adjust for stage without grade and grade without stage. The \emph{strict} gate adds a hazard ratio of at least 1.25 in either direction and array effects of at least 0.25 $\log_2$ units; the \emph{priority} gate requires FDR $<0.01$ and a hazard ratio of at least 1.5. These cutoffs are fixed project thresholds, not minimal clinically important differences. False-discovery correction stays within one family at a time. When a model needs one gene, the recipe takes the highest evidence score, $-\log_{10}\mathrm{FDR}+|\log\mathrm{HR}|$ plus bounded fold-change terms.
+
+\subsection{Prediction estimands}
+\paragraph{Cross-validation.} Ten repeats of five event-stratified folds rerun TCGA differential expression, every gate and the choice of gene on training patients only, with training-only normalization and scaling; the array evidence stays fixed. Each fold adds its top gene to the clinical Cox model. A ridge comparator adds every training-fold replicated gene with an L2 penalty and unpenalized clinical terms \citep{verweij_penalized_cox_1994,simon_glmnet_cox_2011}; the penalty is chosen by five inner folds of the outer training patients. No outer test outcome is an input. The main metric is Harrell's concordance $C$, reported as the change $\Delta C$ against the clinical model. The interval resamples patients with the saved predictions fixed. A second version compares only patients scored by the same fitted model (\emph{within fold}).
+
+\paragraph{Selection-aware refit.} Fixed-prediction intervals ignore selection. We therefore drew \RfourRefitDraws\ patient bootstraps and on each reran DESeq2, every gate, gene choice, ridge tuning and the clinical model. We report Harrell's optimism correction, pre-specified as primary \citep{harrell_multivariable_1996}, the .632+ estimate \citep{efron_tibshirani_632_1997} and the out-of-bag difference. The first two use location-shifted percentile intervals, which cover the variation from rerunning the pipeline but not the uncertainty of the optimism itself, and can undercover.
+
+\paragraph{Project criterion.} For one selected gene the pre-set rule asks for a concordance gain of at least 0.01, an interval above zero and no worse three-year Brier score. It is a project rule, not a clinical standard.
+
+\subsection{Specificity, baselines and transport}
+\paragraph{Nulls.} \RfourPanelDraws\ random ridge panels, each the size of the replicated panel and drawn from genes passing the count filter in the training fold, test whether the filter matters for prediction. \RfourNullLists\ random gene lists per pool test whether the shortlist behaves unusually in external cohorts; matched lists also follow TCGA abundance, variability, survival statistic and mapping.
+
+\paragraph{Baselines.} To ask what expression adds to simpler information, ridge-penalized expression from a separate pipeline on the \RtwoRefitGenes\ most variable training genes is added to stage, grade, score components and the clinical model, each refitted in the same folds.
+
+\paragraph{Locked score.} A model trained on TCGA uses age, grade, T category and \RtwoTransferPanel\ within-sample rank features, so one new patient can be scored without other target patients and without recentering. Coefficients, scaling and gene universe (\RtwoTransferUniverse\ symbols shared across three platforms) were frozen, and score files were hashed before external outcomes were joined. Its clinical comparator uses age, grade and T category, so it is not the internal clinical model, and an external result does not validate the internal ridge model.
+
+\subsection{Metrics and inference}\label{sec:multiplicity}
+Besides Harrell's $C$ we report Uno's $C$ and cumulative/dynamic AUC at 1, 3 and 5 years \citep{uno_cstat_2011}, the inverse-probability-of-censoring-weighted Brier score at day 1,095, Cox calibration slopes and smooth calibration curves. A horizon is suppressed when censoring survival falls below 0.10 or there are fewer than 10 events or controls. Every reported contrast was inventoried, and Holm adjustment was applied within analysis families to the tested ones; contrasts without a test are labelled as resting on intervals. Tests on fixed predictions are conditional on the saved fits.
+
+\paragraph{Status of the evidence.} Analyses were added over four rounds after earlier results were seen, and the shortlist was revised after feedback on an earlier draft of the analysis. Intervals are unadjusted unless stated, and Holm adjustment was applied retrospectively. Everything here is exploratory and hypothesis-generating.
+
+\section{A reusable audit protocol}\label{sec:protocol}
+The checks in Table~\ref{tab:protocol} need no new estimator. They are cheap relative to model development, except the full refit, and each targets one specific way of overstating a signature. We suggest reading them as a minimum set: a shortlist without a refit has unknown stability, a gain without a null has unknown specificity, and an external result without an orientation check may describe the data deposit rather than the biology.
+\begin{table*}[t]
+\centering
+\caption{The audit protocol applied here. Each row is implemented as a script or a frozen written rule in the accompanying code.}
+\label{tab:protocol}
+\footnotesize
+\begin{tabular}{@{}p{0.24\linewidth}p{0.42\linewidth}p{0.28\linewidth}@{}}
+\toprule
+Check & What is done & Failure it exposes \\
+\midrule
+Selection-aware refit & Rerun every data-dependent step on patient bootstraps; correct for optimism & Optimism; unstable genes \\
+Random and matched nulls & Same-size random panels; gene lists matched on expression and association & Credit wrongly given to a filter \\
+Within-fold pair audit & Compare only patients scored by one fitted model; count corrected and harmed pairs & Cross-fold score offsets; hidden reordering \\
+Three-year risk audit & Calibration gaps in fixed clinical-risk groups with shared censoring weights & Errors that cancel in the average \\
+Locked-score contract & Freeze and hash the score before outcomes are joined & Tuning on the test cohort \\
+Orientation check & Compare genome-wide grade associations with a reference cohort & Reversed or mislabelled data \\
+Multiplicity inventory & List every contrast; Holm within family; label untested ones & Selective emphasis \\
+Claim--evidence ledger & Link each claim to source files and their hashes; review interpretation by hand & Text drifting from results \\
+Stop-on-mismatch generators & Write quoted numbers from saved tables and stop if the wording no longer holds & Stale or mistyped numbers \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Results}\label{sec:results}
+Table~\ref{tab:scorecard} summarizes what holds and what does not. The sections below give the detail, starting with stability because it conditions how every later number should be read.
+\spanfloat{\input{final_table_scorecard.tex}}
+
+\subsection{Selection is unstable}
+The funnel contracts from \MappedDeg\ discovery genes to \ReproDeg\ replicated genes, \MainSurvival\ adjusted survival associations, \StrictGenes\ strict candidates and \HighGenes\ priority genes. The first two steps are reproducible: the set of replicated genes has a mean pairwise Jaccard overlap of \RfourStabDegJaccard\ across bootstrap refits. The final list is not. Shortlists from two refits had a mean Jaccard overlap of \RfourStabJaccard\ (median \RfourStabJaccardMedian; central 95\% \RfourStabJaccardLow--\RfourStabJaccardHigh), with sizes ranging from \RfourStabShortMin\ to \RfourStabShortMax\ genes around a median of \RfourStabShortMedian.
+
+The single selected gene varied even more. It took \NestedDistinctGenes\ values across the \FinalOuterFolds\ outer training folds and \RfourStabDistinct\ across the bootstrap refits. The most frequent choice, \RfourStabTopGene, appeared in only \RfourStabTopShare\ of draws, followed by \RfourStabNextGenes. Two draws chose the same gene with probability \RfourStabSameGene, and the entropy of the choice corresponds to about \RfourStabEffective\ equally likely genes. Of \RfourStabEverGenes\ genes ever shortlisted, \RfourStabHalfGenes\ appeared in at least half of the draws and only \RfourStabHighGene\ (share \RfourStabHighShare) in at least 80\%. The right panel of Figure~\ref{fig:r4-selection} shows that even the most frequently chosen genes often fail at least one gate in a new sample. These are bootstrap diagnostics without error guarantees. A shortlist reported from one fit does not convey this variability, and one with many plausible substitutes should not be read as a set of identified biomarkers.
+\begin{figure*}[t]
+\centering\includegraphics[width=\linewidth]{\namedfigdir r4_refit_selection.png}
+\caption{Selection frequency as the one gene (left) and probability of passing every gate (right) over \RfourRefitDraws\ full-pipeline refits, for the 20 most often chosen genes. No false-selection error control is claimed.}
+\label{fig:r4-selection}
+\end{figure*}
+
+\subsection{One gene adds little; the multigene panel adds signal}
+Table~\ref{tab:selectors} compares selectors on identical patients and folds. The full recipe's one gene changed $C$ by \BenchHydraDelta\ (\BenchHydraCiLow\ to \BenchHydraCiHigh), below the 0.01 requirement, and its calibration slope (\BenchHydraSlope) was further from one than the clinical model's (\BenchClinicalSlope). Screening on survival alone, or on tumor--normal expression alone, did no better, and both had a worse mean Brier score than the clinical model. An expression-matched control gene had an interval just above zero but far below 0.01, a reminder that an interval excluding zero is not a meaningful gain. Ridge on the replicated genes, on average \BenchRidgeGenes\ of them, was the only arm that cleared the size requirement: \BenchRidgeDelta\ (\BenchRidgeCiLow\ to \BenchRidgeCiHigh), with a mean Brier change of \BenchRidgeBrier\ whose interval includes zero. The published ClearCode34 genes changed $C$ by \ClearcodeDelta, with an interval that includes zero.
+\spanfloat{\input{final_table_benchmark.tex}}
+
+Table~\ref{tab:estimands} gives the same two contrasts under five estimands. Ridge improves concordance under every estimator, within fitted folds as well as pooled, so its gain does not come from cross-fold score offsets. The apparent (full-cohort) ridge gain of \RfourRefitRidgeApp\ falls to \RfourRefitRidgeHarrell\ after optimism correction, and ridge ranked out-of-bag patients better than the clinical model in \RfourRefitRidgeOobAbove\ of \RfourRefitDraws\ draws. Its refit intervals exclude zero, but the out-of-bag range does not. The multiplicity result matters: the fixed-fit pooled gain survives Holm adjustment ($p=\RfourHolmBenchRidge$) and the optimism-corrected refit gain does not ($p=\RfourHolmRefitRidge$). The within-fold contrast had no adjusted test. Of the refitted Brier gains, only the Harrell-corrected interval excludes zero. The single selected gene behaves differently: every \sysname\ interval or range includes zero (apparent \RfourRefitHydraApp, corrected \RfourRefitHydraHarrell), and no estimate meets the project criterion.
+\spanfloat{\paperinput{r4_table_estimands.tex}}
+
+\subsection{Random panels are the missing baseline}
+Random panels of the same size gained \RfourPanelCMean\ on average (\RfourPanelCMin\ to \RfourPanelCMax) against \RfourPanelCObs\ for the replicated genes, and \RfourPanelShare\ of them did at least as well on pooled concordance (Table~\ref{tab:specificity}, Appendix~\ref{apd:displays}). Ridge on all genes passing the count filter gained \RfourPanelCAllQc; the difference between the replicated panel and all genes was \RfourPanelDiff\ (\RfourPanelDiffLow\ to \RfourPanelDiffHigh). The replicated panel did beat every random panel on Brier score and within-fold concordance, but the margins are small and do not survive Holm adjustment ($p=\RfourHolmPanelSecondary$). The signal is therefore diffuse across the transcriptome, and the tumor--normal filter should not be credited with it. A study that reports a multigene gain without this baseline cannot tell a specific panel from any sufficiently large one.
+
+The shortlist behaves alike outside TCGA. In E-MTAB-1980 all mapped shortlist genes keep the TCGA hazard direction, far above uniformly drawn lists (\FinalUniformSurvive\ of \FinalUniformTests\ uniform-list tests survive Holm for the \FinalListSize-gene list), but no comparison with lists matched on TCGA expression and survival strength is significant (smallest $p=\RfourNullMatchedMinP$). Matching is incomplete, so this is a lower bar than it sounds: genes that are prognostic in one cohort tend to stay prognostic in another whether or not they passed our filters.
+
+\subsection{Expression adds over stage and grade}
+Ridge-penalized expression added \RthreeExprStage\ over stage alone, \RthreeExprGrade\ over grade alone and \RthreeExprStageGrade\ over stage plus grade, positive in all ten repeats, with unadjusted intervals above zero and no adjusted test (Table~\ref{tab:baselines}, Appendix~\ref{apd:displays}). Over the SSIGN-like and Leibovich-like component models and the clinical model, the gains were smaller and their intervals include zero. Brier intervals include zero for every covariate set. The component models are fitted on the fields available and are not the published scores. The practical reading is that the value claimed for expression depends heavily on which clinical model it is compared with, and a comparison with stage alone flatters it.
+
+\subsection{Time horizons, calibration and other endpoints}
+Ridge had higher Uno's $C$ than the clinical model at 1, 3 and 5 years (\RfourTcgaRidgeUnoOneDelta, \RfourTcgaRidgeUnoThreeDelta\ and \RfourTcgaRidgeUnoFiveDelta), though only the 5-year contrasts survive Holm adjustment; every one-gene interval includes zero. All TCGA calibration slopes were below one (\RfourSlopeMin\ to \RfourSlopeMax): \RfourSlopeClin\ (\RfourSlopeClinLow\ to \RfourSlopeClinHigh) for the clinical model, \RfourSlopeHydra\ (\RfourSlopeHydraLow\ to \RfourSlopeHydraHigh) with one gene and \RfourSlopeRidge\ (\RfourSlopeRidgeLow\ to \RfourSlopeRidgeHigh) for ridge. External absolute calibration is unavailable because the locked model carries no baseline hazard.
+
+In \RfourMzeroN\ patients with documented M0 disease (\RfourMzeroDeaths\ deaths), refitted ridge exceeded the refitted clinical model by \RfourMzeroRidge\ (\RfourMzeroRidgeLow\ to \RfourMzeroRidgeHigh), which does not survive Holm ($p=\RfourHolmMzero$). For disease-specific survival and progression-free interval \citep{liu_tcga_cdr_2018}, the selected gene again added no resolved gain (\RfourDssHydra\ and \RfourPfiHydra, both intervals including zero). Ridge refits for those endpoints are not reported because folds failed to fit (\RfourDssRidgeFailed\ and \RfourPfiRidgeFailed\ of \FinalOuterFolds); ridge scores trained on overall survival exceeded the clinical model for disease-specific survival (\RfourDssOsRidge) but not clearly for progression (\RfourPfiOsRidge).
+
+\subsection{A small net change hides many reorderings}
+A change in $C$ is the balance of patient pairs that a new model orders correctly instead of wrongly, minus the reverse. Table~\ref{tab:audit} shows that balance. The one-gene model corrected \AuditHydraCorrections\ clinical orderings and harmed \AuditHydraHarms\ to achieve a net change that its interval cannot distinguish from zero; survival-only selection moved the most pairs and netted nothing. Ridge corrected \AuditRidgeCorrections\ and harmed \AuditRidgeHarms. The strategies differ more in the balance of corrections and harms than in how many pairs they move.
+\spanfloat{\input{final_table_audit.tex}}
+
+Are the same pairs moved each time? Across \RfourPairTotal\ comparable pairs, using bootstrap draws in which both patients were out of bag, ridge consistently corrected (in at least 80\% of joint draws) \RfourPairRidgeGoodShare\ of pairs and consistently harmed \RfourPairRidgeBadShare; for the one-gene model the shares were \RfourPairHydraGoodShare\ and \RfourPairHydraBadShare\ (Figure~\ref{fig:reorder}, Appendix~\ref{apd:displays}). Recurrence shows that a change is tied to the two patients, not that it is correct, and pairs and draws are dependent, so this is descriptive only. It cautions against reading a concordance gain as a statement about which individual patients are ranked better.
+
+\subsection{Absolute risk and decision curves}
+The risk audit holds patients, outcomes, risk groups and censoring weights fixed across models. In the highest third of clinical predicted risk, every strategy, including the clinical model, predicted less three-year risk than was observed (Table~\ref{tab:audit}). Whole-cohort gaps were much smaller (\AuditClinicalGapAll, \AuditHydraGapAll\ and \AuditRidgeGapAll\ points for the clinical, one-gene and ridge models), so a cohort average partly hides errors of opposite sign. Ridge changed the overall Brier score by \AuditRidgeBrier\ (\AuditRidgeBrierLow\ to \AuditRidgeBrierHigh), an interval that includes zero. Decision curves at six illustrative thresholds showed small net-benefit differences; at the lowest threshold nearly all patients were flagged by every model. They recommend no threshold or action, and we did not evaluate clinical utility.
+
+\subsection{Locked external tests are small and inconclusive}
+In CPTAC-3 the locked score raised concordance from \RthreeCptacClinicalC\ to \RthreeCptacAugmentedC, a change of \RthreeCptacDelta\ (\RthreeCptacDeltaLow\ to \RthreeCptacDeltaHigh), on \RthreeCptacDeaths\ deaths (Figure~\ref{fig:transfer}). The interval excludes zero before, but not after, Holm adjustment ($p=\RfourHolmCptac$). In RECA-EU the change was \RfourRecaDelta\ (\RfourRecaDeltaLow\ to \RfourRecaDeltaHigh), from \RfourRecaClinical\ to \RfourRecaAugmented. This neither confirms nor refutes a gain: in a scenario-based simulation at CPTAC-3's size, a true gain of 0.025 would be detected with probability \RfourPowerMidOne. The Dartmouth variants (\RthreeDartDOneDelta, \RthreeDartDTwoDelta) and E-MTAB-1980 (\RthreeEmHZeroDelta) have positive point estimates with intervals including zero. The only one of the \RfourHolmExternalCells\ external results that survives Holm adjustment is negative: in GSE29609 as deposited the locked score was worse than the clinical model (adjusted $p=\RfourHolmGse$), in a cohort whose orientation is disputed (Section~\ref{sec:orientation}).
+\spanfloat{\input{r4_transfer_figure.tex}}
+
+\subsection{A probable sign reversal in a public cohort}\label{sec:orientation}
+GSE29609 is a two-channel array recorded as tumor over pooled reference. As deposited, most mapped shortlist genes appear to reverse there, which at first looks like failed transport. Across genes, however, its expression--grade associations correlate at \RthreeOrientGradeEm\ with E-MTAB-1980 and \RthreeOrientGradeTcga\ with TCGA-KIRC, while the two references agree at \RthreeOrientControlGrade. Proliferation markers fall with grade there and rise in both references. With the sign reversed, \RthreeGseCorSame\ rather than \RthreeGseDepSame\ of \RthreeGseMappedAll\ mapped genes keep the TCGA direction (Table~\ref{tab:orientation}). \emph{The reversal is inferred, not confirmed.} The sample record and raw files support the stated arithmetic, and a channel-variance test was inconclusive. We therefore show both orientations and treat the cohort as uninformative about transport. The check itself is cheap: compare genome-wide grade associations with a reference cohort before reading outcomes.
+\spanfloat{\input{r3_table_orientation.tex}}
+
+\subsection{Sensitivity to composition, batch and missingness}
+The shortlist's TCGA associations retain direction and FDR support after consensus tumor-purity adjustment \citep{aran_purity_2015}, under eight completion scenarios for missing covariates and after stratifying by source site. Adjustment for bulk marker scores instead removes FDR support for \CompositionFailures\ genes, so composition control is model-dependent. Plate-plus-tissue differential-expression models keep every shortlist gene's direction and FDR support, although some fall below the fold-change threshold. No expression-by-treatment interaction survived correction in the CheckMate 025 RNA subset \citep{braun_checkmate_2020}. None of these checks turns an association into a validated biomarker.
+
+\section{Discussion}\label{sec:discussion}
+\paragraph{What holds.} Within TCGA, gene expression adds prognostic ranking information to a clinical model when it enters as a penalized multigene panel. The addition is visible within fitted folds, survives optimism correction and appears over simple stage and grade baselines. It is modest, it is not specific to the recipe that produced the panel, and after selection-aware multiplicity adjustment it is not established.
+
+\paragraph{What this means for signature studies.} We did not audit other published signatures, so these are questions to ask of them, not findings about them. (i) How often would the same genes be selected if the patients were resampled and every step refitted? (ii) Do same-size random panels, or lists matched on expression and association strength, do as well? (iii) Against which clinical model is the gain measured, and does it hold within fitted folds? (iv) Was the external cohort opened only after the model was frozen, and how many events does it have? (v) Do the external data pass an outcome-free orientation check? Our recipe answers the first two unfavorably and still retains a multigene signal within TCGA, which shows that the two judgments, ``this list is unstable'' and ``expression carries information'', are compatible.
+
+\paragraph{For evaluation of health models.} Three habits followed from doing this audit. Negative results are cheaper to keep than to rediscover: a generator that stops when a table no longer supports a sentence prevents quiet upgrades of a claim. Estimands should be named: the same ridge model gives different gains pooled, within fold, optimism-corrected and out of bag, and the choice changes what survives adjustment. External cohorts should be counted in events, not patients, and checked for orientation before they are used as evidence either way.
+
+\paragraph{Limitations.} The shortlist was revised and analyses were added after earlier results were seen, and E-MTAB-1980 and GSE29609 were inspected earlier. CPTAC-3 and RECA-EU have few deaths, and RECA-EU patient independence from GSE40435 cannot be checked with open data. Cross-validation intervals hold models fixed; refit intervals can undercover. Holm adjustment is within family and retrospective. Tumor size, necrosis, performance status and treatment are absent. TCGA disease-specific survival is approximated in its source, and some external time origins and units are unverified. Random panels are not matched on expression level, and matched lists remain imperfect. Absolute risk was underpredicted in the highest clinical-risk third. Complete-case analysis excludes \NestedExcluded\ patients, and patient independence across public cohorts cannot be verified. Performance across sex, age or other subgroups was not assessed. An informal PROBAST-style self-assessment, not the official tool, rates the risk of bias as high. No intended user or care pathway is defined, and nothing here supports clinical use.
+
+\paragraph{Reproducibility.} Quoted results are written into macros and tables from aggregate files by scripts that use no random numbers. A claim--evidence ledger links claims to hashed source files, and an offline check regenerates the paired audits and decision curves from saved predictions. Refits are seeded and run on request. The supplementary material gives definitions, all multiplicity families and the full tables.
+
+\section{Conclusion}\label{sec:conclusion}
+An audit of a tumor--normal-first signature recipe for overall survival in ccRCC leaves a narrow, usable conclusion: expression carries prognostic information beyond stage and grade within TCGA, but the particular genes are unstable, random panels do nearly as well, one gene is not enough, and external transport is unresolved. The protocol, not the shortlist, is what we would carry to another study.
+
+% ---------------------------------------------------------------------------
+% Required end sections (CHIL 2027). They do not count toward the page limit.
+% ---------------------------------------------------------------------------
+\section*{Data and Code Availability}
+All inputs are public and de-identified: TCGA-KIRC from the Genomic Data Commons with the TCGA Clinical Data Resource \citep{colaprico_tcgabiolinks_2016,liu_tcga_cdr_2018}; GEO series GSE40435, GSE53757, GSE29609 and GSE337928 \citep{barrett_geo_2013}; ArrayExpress E-MTAB-1980; CPTAC-3 (Genomic and Proteomic Data Commons); ICGC RECA-EU \citep{scelo_recaeu_2014}; and, for supporting checks, TRACERx Renal \citep{fernandez_sanroman_tracerx_2025}, CheckMate 025 supplementary data \citep{braun_checkmate_2020}, Human Protein Atlas profiles and published tumor-purity estimates \citep{aran_purity_2015}. Raw cohort files are not redistributed; they are available from those providers under their terms.
+\ifblind
+Anonymised code is provided with the submission as supplementary material, under the MIT License, with pinned R and Python package versions, a README describing intended use and execution examples, and one command that checks the saved results offline without raw data. It includes aggregate tables and some derived patient-level tables with public study identifiers, survival outcomes and model predictions. External-cohort scores and the locked model object are not distributed.
+\else
+Code and aggregate tables are in the project repository under the MIT License, with pinned package versions, a README and an offline verification command. External-cohort scores and the locked model object are not distributed.
+\fi
+
+% OWNER TO CONFIRM before submission: the IRB wording below (see docs/SUBMISSION_NOTES.md).
+\section*{Institutional Review Board (IRB)}
+The research does not require IRB approval. It is a secondary analysis of publicly available, de-identified data from published cohorts, with no recruitment, intervention, contact with participants or access to identifying information; consent and ethics approval for the original data collection rest with the source studies.
+
+% OWNER TO CONFIRM before submission: tools, versions, tasks and the responsibility sentence.
+\section*{Statement on AI Use}
+\textbf{Tools.} Anthropic Claude models (Claude Opus 5.5, Sonnet 5.5, Sonnet 5.6 and Haiku 5.5, used through Claude Code), OpenAI Codex (with GPT-6.2 and GPT-6.3 models) and other large-language-model coding agents whose versions were not recorded.
+\textbf{Tasks.} Under the authors' direction: proposing and critiquing analyses, including a simulated critical review that prompted later rounds; drafting analysis specifications; writing and running analysis code, tests and figures; literature search and reference checking; interpreting results; and drafting and revising this manuscript.
+\textbf{Verification.} Reported results come from executed code that writes saved result files; macro and table generators read those files and stop when a file no longer supports the wording. Claim-to-source links and file hashes are checked by a script, unit tests run locally and in continuous integration, and bibliography entries were checked against publisher and index records. These checks establish traceability, not scientific validity. The authors take responsibility for the final content of this work, including text, claims and artifacts produced with the aid of AI tools.
+
+\ifblind\else
+\acks{The author reports no funding and no conflicts of interest.}
+\fi
+
+\bibliography{references}
+
+\clearpage
+\onecolumn
+\appendix
+\begin{center}\Large\bfseries Supplementary material\end{center}
+\ifblind\noindent The package notes mentioned below are part of the anonymised code supplement. Reviewers are not required to read this material.\par\fi
+\input{supplement.tex}
+
+\clearpage
+\section{Additional displays for the main results}\label{apd:displays}
+% Set these displays in place, under their heading, instead of floating them.
+\makeatletter
+\renewenvironment{table}[1][]{\par\medskip\noindent\minipage{\linewidth}\def\@captype{table}}%
+  {\endminipage\par\bigskip}
+\renewenvironment{figure}[1][]{\par\medskip\noindent\minipage{\linewidth}\def\@captype{figure}}%
+  {\endminipage\par\bigskip}
+\makeatother
+\input{final_funnel_figure.tex}
+\input{r4_table_specificity.tex}
+\paperinput{r3_table_baselines.tex}
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.9\linewidth]{\namedfigdir r4_reordering_stability.png}
+\caption{Net correction probability of comparable patient pairs across bootstrap draws in which both patients were out of bag, against the clinical model. Bars: observed; points and lines: descriptive label-permutation reference.}
+\label{fig:reorder}
+\end{figure}
+\end{document}

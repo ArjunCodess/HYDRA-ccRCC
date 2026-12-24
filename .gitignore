@@ -27,6 +27,7 @@ paper/*.fdb_latexmk
 paper/*.fls
 paper/*.synctex.gz
 paper/*.txt
+paper/*_camera.pdf
 paper/qa_render/
 tmp/
 # Round 3 scratch and downloaded inputs (patient-level or large). Everything under tmp/ is already

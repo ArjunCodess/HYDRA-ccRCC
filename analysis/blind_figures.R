@@ -1,5 +1,5 @@
 # Copies of four saved-table figures that print the procedure name, redrawn with a
-# neutral name for the double-blind builds (paper/chil_main.tex, paper/workshop.tex).
+# neutral name for the double-blind builds (paper/chil2027.tex, paper/workshop.tex).
 # Run from the repository root:  Rscript analysis/blind_figures.R
 # The plotting code is read from the maintained scripts and only the label is
 # replaced, so those scripts and their default figures are unchanged. No model is

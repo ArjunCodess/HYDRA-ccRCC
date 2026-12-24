@@ -23,3 +23,7 @@ LICENSE text eol=lf
 *.RData binary
 *.gz binary
 *.zip binary
+# Official CHIL 2027 template files, stored byte for byte.
+paper/jmlr.cls -text
+paper/jmlrbook.cls -text
+paper/jmlrutils.sty -text

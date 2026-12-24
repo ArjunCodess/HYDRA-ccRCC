@@ -16,8 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = "analysis/paper_final.py"
-OUTPUTS = ("paper/final_macros.tex", "paper/final_table_scorecard.tex", "paper/final_funnel_figure.tex")
-CONFERENCE = ("chil_main.tex", "workshop.tex")
+OUTPUTS = ("paper/final_macros.tex", "paper/final_table_scorecard.tex", "paper/final_funnel_figure.tex",
+           "paper/final_table_cohorts.tex", "paper/final_table_benchmark.tex", "paper/final_table_audit.tex")
+CONFERENCE = ("chil2027.tex", "workshop.tex")
 
 
 def constant(wanted):
@@ -95,14 +96,16 @@ class GeneratorTest(unittest.TestCase):
 
 class SourceTest(unittest.TestCase):
     def test_conference_versions_are_blind_by_default(self):
-        preamble = paper("conf_preamble.tex")
-        self.assertIn(r"\blindtrue", preamble)
-        self.assertIn(r"\ifdefined\cameraready\blindfalse\fi", preamble)
-        for name in CONFERENCE:
+        switch = paper("conf_blind.tex")
+        self.assertIn(r"\blindtrue", switch)
+        self.assertIn(r"\ifdefined\cameraready\blindfalse\fi", switch)
+        self.assertIn(r"\input{conf_blind.tex}", paper("conf_preamble.tex"))
+        for name, shared in (("chil2027.tex", "conf_blind.tex"), ("workshop.tex", "conf_preamble.tex")):
             text = paper(name)
-            author = r"\ifblind\author{}\else\author{"
-            self.assertIn(author, text, name)
-            visible = "\n".join(line for line in text.splitlines() if not line.startswith(author))
+            self.assertIn(rf"\input{{{shared}}}", text, name)
+            # What a double-blind build typesets: drop every \ifblind ... \else branch used for the camera copy.
+            visible = re.sub(r"\\ifblind\\else.*?\\fi\b", "", text, flags=re.S)
+            visible = re.sub(r"(\\ifblind\b.*?)\\else\b.*?\\fi\b", r"\1", visible, flags=re.S)
             self.assertIsNone(re.search(r"prakash|arjun|github|https?://|@[\w-]+\.\w+|hydra-ccrcc", visible, re.I), name)
 
     def test_blinded_inputs_do_not_name_the_procedure(self):

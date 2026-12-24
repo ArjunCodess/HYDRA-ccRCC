@@ -1,0 +1,43 @@
+% Blind switch, generated number macros and blinded names, shared by the CHIL source
+% (chil2027.tex) and the workshop preamble (conf_preamble.tex).
+% Blind by default. A camera-ready build defines \cameraready before \input, for example
+%   pdflatex -jobname=chil2027_camera "\def\cameraready{}\input{chil2027.tex}"
+\newif\ifblind
+\blindtrue
+\ifdefined\cameraready\blindfalse\fi
+% Keep file paths, timestamps and engine banners out of the PDF.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\input{results_macros.tex}
+\input{review_macros.tex}
+\input{limitations_macros.tex}
+\input{plate_macros.tex}
+\input{paired_macros.tex}
+\input{r2_macros.tex}
+\input{r3_macros.tex}
+\input{r4_macros.tex}
+\input{final_macros.tex}
+% The double-blind builds rename the procedure, read the blinded copies written by
+% analysis/paper_final.py and analysis/blind_figures.R, and name no repository file.
+\ifblind
+  \newcommand{\priorversions}{earlier drafts of this analysis}
+  \newcommand{\codestatement}{Code and aggregate tables, including the claim--evidence ledger and a TRIPOD+AI
+    self-assessment that records unmet items, will be released under the MIT License; an anonymised copy is not
+    yet available.}
+  \newcommand{\releasecontent}{The code release includes}
+  \newcommand{\sysname}{SIG}
+  \newcommand{\namedfigdir}{../results/figures/blind/}
+  \newcommand{\paperinput}[1]{\IfFileExists{blind/#1}{\input{blind/#1}}{\input{#1}}}
+  \newcommand{\repofile}[1]{package notes in the anonymised repository}
+  \def\blindsupp{}
+\else
+  \newcommand{\priorversions}{earlier versions of this work}
+  \newcommand{\codestatement}{Code, aggregate tables, the claim--evidence ledger and a TRIPOD+AI self-assessment
+    that records unmet items are in the project repository, under the MIT License.}
+  \newcommand{\releasecontent}{The repository includes}
+  \newcommand{\sysname}{HYDRA}
+  \newcommand{\namedfigdir}{../results/figures/}
+  \newcommand{\paperinput}[1]{\input{#1}}
+  \newcommand{\repofile}[1]{\path{#1}}
+\fi
