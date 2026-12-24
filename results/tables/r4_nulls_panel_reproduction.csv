@@ -1,0 +1,4 @@
+"strategy","max_abs_difference","passed"
+"clinical",0,TRUE
+"hydra",5.55111512312578e-17,TRUE
+"ridge_eligible",2.08166817117217e-17,TRUE

@@ -1,0 +1,11 @@
+"step","n"
+"reproducible DEG rows",3323
+"global survival FDR < 0.05 transcripts",12630
+"of those with a gene symbol",8704
+"distinct symbols (survival-FDR pool)",8692
+"reproducible_deg pool genes",3323
+"reproducible_deg mapped in E-MTAB-1980",3281
+"reproducible_deg mapped in GSE29609",3199
+"survival_fdr pool genes",8692
+"survival_fdr mapped in E-MTAB-1980",6557
+"survival_fdr mapped in GSE29609",5947

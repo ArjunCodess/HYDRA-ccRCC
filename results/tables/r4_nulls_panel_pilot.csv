@@ -1,0 +1,14 @@
+"item","value"
+"pilot_random_panels",5
+"pilot_random_panel_cpu_seconds_median",8.63
+"pilot_allqc_cpu_seconds",346.36
+"pilot_universe_genes",31420
+"pilot_panel_genes",3371
+"pilot_five_panel_fit_elapsed_seconds",43.33
+"projected_cpu_hours_random_100_draws",12.0111111111111
+"projected_cpu_hours_allqc_50_folds",4.81055555555555
+"fold_reconstruction_max_abs_diff",0
+"eligible_replay_genes",3371
+"eligible_stored_genes",3371
+"eligible_replay_max_abs_lp_diff",0
+"eligible_replay_max_abs_risk_diff",0

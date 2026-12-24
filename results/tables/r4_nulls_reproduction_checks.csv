@@ -1,0 +1,12 @@
+"check","n_values","max_abs_difference","tolerance","passed"
+"E-MTAB-1980 log hazard ratios of the 23-gene list",22,4.9960036108132e-16,1e-08,TRUE
+"E-MTAB-1980 p values of the 23-gene list",22,3.88578058618805e-16,1e-08,TRUE
+"GSE29609 log hazard ratios of the 23-gene list",21,4.44089209850063e-16,1e-08,TRUE
+"GSE29609 p values of the 23-gene list",21,4.44089209850063e-16,1e-08,TRUE
+"E-MTAB-1980 funnel same-direction count and mapped, 22 genes",2,0,0,TRUE
+"E-MTAB-1980 funnel same-direction BH count, 22 genes",1,0,0,TRUE
+"GSE29609_deposited funnel same-direction count and mapped, 22 genes",2,0,0,TRUE
+"GSE29609_deposited funnel same-direction BH count, 22 genes",1,0,0,TRUE
+"E-MTAB-1980 same-direction nominal count, 23 genes",1,0,0,TRUE
+"E-MTAB-1980 same-direction BH count, 23 genes",1,0,0,TRUE
+"GSE29609 reversed same-direction count and mapped, 23 genes",2,0,0,TRUE
