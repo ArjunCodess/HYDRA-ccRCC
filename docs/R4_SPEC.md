@@ -188,3 +188,224 @@ A negative result, unstable selection or the absence of another eligible cohort 
 ## Status of results
 
 Research use only. Not for clinical use. All Round 4 analyses are exploratory, and nothing here is a validated clinical tool or should inform patient care.
+
+## Amendment 2026-12-23: WP8 container removed
+
+The owner decided that this repository does not use Docker. WP8 no longer owns or delivers `Dockerfile` or `.dockerignore`, the CPU-only container under "Fixed" is dropped, and the exclusion about recording container validation no longer applies. The environment is reproduced with `renv.lock`, `requirements-lock.txt` and `environment/r4/restore.R`, checked by `.github/workflows/r-tests.yml`. No result or analysis rule changes.
+
+## Amendment 2026-12-23: WP1 `nulls` open parameters
+
+The text below was recorded in [analysis/r4/nulls/amendment.md](../analysis/r4/nulls/amendment.md) by its package and appended here on 2026-12-23 by WP9, because the package did not own this file. It is copied from that record; headings are moved down a level. The timing statements inside it are the package's own.
+
+Fixed before any external association statistic of a null list and before any random-panel metric was computed or read. Before writing this file only the following was looked at: pool sizes, the range of the TCGA Wald statistic in the pools and of the observed genes, ridge panel sizes, and the run time of three random-panel fits and one all-QC fit on one fold (their predictions were discarded and not scored). The spec's section "Parameters the plan does not fix" requires these items.
+
+1. **Number of lists.** 10,000 applies to every combination of observed list, pool and matching scheme.
+2. **Observed lists.** The spec says "22-gene shortlist". The repository has a 23-gene priority shortlist (`high_confidence_candidate_genes.csv`) and a 22-gene matched list (`funnel_matched_lists.csv`, rule `complete_rule`, which drops TNFAIP2). The 22-gene list is primary. The 23-gene list is secondary and is reported in full.
+3. **Pools.** Symbol level. Reproducible-DEG pool: rows of `reproducible_deg_tcga_gse40435_gse53757.csv` with `reproducible_deg`. Survival-FDR pool: rows of `tcga_kirc_apeglm_all_gene_survival.csv` with `global_fdr < 0.05`, a gene symbol, and one row per symbol (smallest FDR, then gene ID). Observed genes stay in their pools.
+4. **Matching covariates.** TCGA only: mean and SD of VST expression over the 517 complete-case tumours, absolute Wald statistic of the adjusted all-gene Cox model. Plus two flags for whether the symbol exists in the E-MTAB-1980 and GSE29609 expression matrices. No external survival field is read.
+5. **Strata and relaxation.** Quantile bins within each pool: 4 (abundance), 4 (variability), 20 (absolute statistic). The mapping pattern is exact and never relaxed. A cell needs at least 25 genes. Otherwise, in order: drop variability; drop abundance; widen the statistic bin by 1, 2, ... neighbouring bins.
+6. **Tests.** The plus-one upper-tail probability (null at least as high as observed) is the test quantity. The lower tail is reported beside it and is descriptive. Draws that exclude the observed genes from the candidate sets are a descriptive sensitivity.
+7. **Random-panel metric.** For draw `b`, the `b`-th panel of each of the five folds of a repeat gives pooled out-of-fold predictions. Primary metric: Harrell C minus the clinical model's C, per repeat, averaged over 10 repeats (the stage-31 estimand). Secondary: IPCW Brier at 3 years (same averaging) and within-fold concordance. The eligible and all-QC ridge arms are summarised identically.
+8. **Folds and grid.** The 50 outer folds and the inner-fold assignment of stage 31. "Same tuning grid" means the same rule: `fit_ridge_cox` unchanged, glmnet's default lambda path, `lambda.min` on deviance.
+9. **Run order and cap.** All-QC ridge first, then panels in blocks of 10 draws over all 50 folds. The balanced count is the largest `b` with draws 1..b complete in all folds. The 24 CPU-hour cap counts the CPU time of every worker process of part (b), including loading.
+
+### Addendum, same day, after the balance check and before any external association
+
+The draws above were generated and their covariate balance inspected. No external survival time or event had been read by any WP1 code. The 22-gene list sits at the upper end of the TCGA statistic in both pools, so matched draws keep a standardized difference on the absolute statistic of 0.46 (reproducible-DEG pool) and 0.24 (survival-FDR pool). On balance alone, abundance/variability/statistic bin settings of 4/4/40, 4/4/50, 3/3/50, 2/2/50, 4/4/100 and 2/2/100 were compared; none removed the difference and finer bins worsened abundance balance. The setting of item 5 (4/4/20) is kept.
+
+One descriptive sensitivity is added: `matched_nearest_statistic`, where each observed gene's candidates are the 50 pool genes of the same mapping pattern closest in absolute statistic (observed genes included, no abundance or variability matching). It is not part of any test family.
+
+## Amendment 2026-12-23: WP2 `metrics` open parameters
+
+The text below was recorded in [docs/R4_METRICS.md, section 1](R4_METRICS.md) by its package and appended here on 2026-12-23 by WP9, because the package did not own this file. It is copied from that record; headings are moved down a level. The timing statements inside it are the package's own.
+
+[R4_SPEC.md](R4_SPEC.md) leaves some parameters open and requires a dated amendment before comparative results are computed. This package does not own that file, so the rules are recorded here, written before `analysis/r4/metrics/run.R` was first run, and should be appended to the specification by its owner.
+
+**Supported predictions for calibration curves (the item the specification names).**
+A curve is drawn only if the 3-year horizon passes the suppression rule. Its range of predicted 3-year risk runs from the 5th to the 95th percentile (R `quantile`, type 7) of the arm's out-of-fold predictions, intersected over the ten repeats (largest 5th percentile to smallest 95th percentile). The grid has 101 equally spaced points in that range. Nothing outside it is extrapolated or plotted.
+
+**Other choices.**
+
+- Horizons: 365, 1,095 and 1,825 days; 12, 36 and 60 months where a cohort's time is deposited in months. A cohort whose time unit is unverified (GSE29609) gets no horizon metric: those cells are unavailable.
+- Censoring distribution G: reverse Kaplan-Meier within the evaluation cohort, re-estimated in every bootstrap draw. At tied times deaths precede censorings, the convention of `survival::concordance(timewt = "n/G2")`.
+- Uno's C truncated at t: deaths at or before t, weight G(T-)^-2, comparable pairs as in `survival::concordance`, half credit for tied scores.
+- Cumulative/dynamic AUC at t: cases died at or before t with weight 1/G(T-); controls are followed beyond t and share one weight.
+- Suppression at t: G(t) below 0.10, fewer than 10 deaths by t, or fewer than 10 patients followed beyond t. It applies to Uno's C, AUC and the calibration curve.
+- TCGA: each metric is computed per repeat and averaged over the ten repeats. Intervals are 95% percentiles of 2,000 patient draws (seed 2026122302), one draw matrix shared by all strategies and repeats. They are conditional on the saved fits.
+- Within-fold sensitivity: only pairs scored in the same fold; numerators and denominators are summed over folds, as in [WITHIN_FOLD.md](WITHIN_FOLD.md).
+- External cohorts: seed 2026122302 + 1 (GSE29609), + 2 (E-MTAB-1980), + 3 (CPTAC-3), + 4 (Dartmouth D1), + 5 (Dartmouth D2), 2,000 draws. Variants and orientations of one cohort share draws.
+- Calibration curve: weighted binomial regression of the 3-year status on a natural spline (3 degrees of freedom) of log(-log(1 - predicted risk)), complementary log-log link, IPCW weights. Knots are set from the full sample of each repeat and held fixed in bootstrap draws. Curves are averaged over repeats; the band is pointwise.
+- Calibration slope: the Cox coefficient of the saved linear predictor (Efron ties), per repeat, averaged. For external linear predictors it is a relative-risk slope only. External absolute calibration is unavailable.
+
+## Amendment 2026-12-23: WP3 `endpoints` pre-specification and its changes
+
+The text below was recorded in [analysis/r4/endpoints/PRESPEC.md](../analysis/r4/endpoints/PRESPEC.md) by its package and appended here on 2026-12-23 by WP9, because the package did not own this file. It is copied from that record; headings are moved down a level. The timing statements inside it are the package's own.
+
+**Dated 2026-12-23. Written before any WP3 model was fitted or any comparative metric was computed.** It fixes the items `docs/R4_SPEC.md` leaves open for WP3 (number of cross-validation repeats, criteria for an unsupported fit, uncertainty method) and the choices needed to run it. `run.R` records this file's MD5 in its provenance table.
+
+**Seen before writing:** the endpoint table's notes sheets, event and missingness counts, the DSS/PFI/competing-risk codes, the OS agreement between the table and the repository, and marginal counts of stage, grade, T, N and event status among M0 patients. No model output of any kind.
+
+### Cohorts
+
+- **Base:** the 517 patients of the stage-31 benchmark.
+- **M0:** base patients with `ajcc_pathologic_m` exactly `M0`. M1, MX and missing are excluded and counted separately.
+- **DSS:** base patients with a non-missing `DSS_cr` (0, 1 or 2) and positive `DSS.time.cr`. `DSS_cr` is used as released. No cause of death is derived here.
+- **PFI:** base patients with non-missing `PFI` and positive `PFI.time`.
+- **Tumor-adjacent normals** (DE reference only): stage-31 rule (normals of test patients are excluded). In the M0 analysis, normals of patients without a documented M0 are excluded as well.
+
+### Cross-validation
+
+- 10 repeats of 5 outer folds, the benchmark's number of repeats.
+- M0: strata are OS event x stage. Patients are sorted by stratum in random order and dealt to folds in turn.
+- DSS and PFI share one set of folds over the 517, with strata (DSS state, PFI event) x stage, so that both endpoints are stratified by their event and stage and one DESeq2 fit serves both. A patient without an endpoint is left out of that endpoint's survival fits and scoring, not out of the unsupervised DE fit.
+- Ridge inner folds: 5, stratified by event x stage inside the training rows.
+
+### Models, fitted on training rows only
+
+| Arm | Content |
+|---|---|
+| clinical | Cox: age, sex, stage, grade (high/low) |
+| richer | Cox: age, sex, pT, pN (N1 vs N0/NX), pM (M1 vs M0/MX), grade (G1-2, G3, G4). pM is constant in M0 and is removed. Stage is not added to T/N/M. |
+| hydra | clinical plus one gene chosen by the stage-31 `select_hydra_gene()` rule under the endpoint being fitted; clinical if no gene qualifies |
+| ridge | stage-31 ridge: clinical unpenalized plus ridge-penalized training reproducible DEGs |
+
+DE, normalization and the fixed GEO evidence are those of stage 31 (`r3_fit_de()`). In M0 the stage term no longer encodes metastasis; there is no separate M term.
+
+**Level merging (counts only, no fit).** A factor level with fewer than 5 patients in an analysis cohort is merged with the adjacent level. In M0 this gives stage III-IV (stage IV has 3 patients) and T3-4 (T4 has 3).
+
+### Endpoints
+
+- **OS:** repository time and event. The table's OS is used only for reconciliation and a sensitivity of the OS-trained scores.
+- **DSS:** cause-specific Cox; competing deaths (`DSS_cr == 2`) are censored at their time.
+- **PFI:** Cox on the PFI event; deaths without progression (`PFI.cr == 2`) are censored.
+- **Cumulative incidence:** Aalen-Johansen with competing death as a separate state, overall and by stage, at 1, 3 and 5 years.
+
+### Evaluation
+
+- Harrell C per repeat on pooled out-of-fold linear predictors (competing deaths censored for DSS and PFI), averaged over repeats. Sensitivity: mean within-fold C.
+- OS only: 3-year IPCW Brier score and calibration slope as in `score_one()`. For DSS and PFI the Brier score is not reported: a cause-specific Cox model alone does not give cumulative incidence.
+- OS-trained scores against DSS and PFI: the stored stage-31 out-of-fold predictions (clinical, hydra, ridge), and the richer model fitted to OS on the stored folds. These are scored before the endpoint refits.
+- The same OS-trained predictions are also scored within M0 patients (evaluation only), so that restricting the evaluation set can be told apart from refitting in M0.
+- Comparisons: richer, hydra and ridge each minus clinical; hydra and ridge minus richer; ridge minus hydra; and, per endpoint and arm, endpoint refit minus OS-trained.
+
+### Uncertainty
+
+Paired patient bootstrap, 2,000 draws, the same resampled patients for every arm and repeat, percentile 95% interval. It is **conditional on the saved out-of-fold predictions**: it omits refitting, gene selection, tuning and fold-assignment variability. No p-values and no multiplicity adjustment here (WP7).
+
+### Unsupported fits
+
+- A categorical level with no event among a training set (outer or ridge inner), a non-finite or non-converged coefficient, or a fitting error: that arm's fold is failed, with the reason recorded.
+- An arm is reported for an analysis only if every fold of every repeat fitted. Nothing is imputed or replaced by the clinical prediction. The documented HYDRA fallback (no qualifying gene) is part of the rule, not a failure, and is counted.
+- An endpoint with fewer than 40 events is not modelled.
+- A cumulative-incidence horizon with fewer than 10 patients still at risk is suppressed.
+- Machine faults (memory, known intermittent R faults) are re-executed with the same seeds and logged.
+
+### Seeds (package seed 2026122303)
+
+| Use | Seed |
+|---|---|
+| M0 outer folds, repeat r | 2026122303 + 1000 + r |
+| DSS/PFI outer folds, repeat r | 2026122303 + 2000 + r |
+| Ridge inner folds | 2026122303 + 100000*a + 1000*e + 10*r + f (a: 1 M0, 2 endpoints; e: 0 OS, 1 DSS, 2 PFI) |
+| Patient bootstrap | 2026122303 + 9 |
+
+### Amendment, 2026-12-23, after the first aggregation
+
+**What happened.** The first full run failed the ridge arm in 8 of 50 DSS folds and 1 of 50 PFI folds with "initial values lead to overflow or underflow of the exp function", so the DSS and PFI ridge refits were suppressed. The other arms' results, including every M0 result, had been seen. No DSS or PFI ridge refit value had been computed.
+
+**Cause.** `fit_ridge_cox()` (stage 31) computes a 3-year risk with glmnet's `survfit()`, which refits `coxph()` at the fitted coefficients on the uncentered design and overflows. DSS and PFI do not report a 3-year risk. The linear predictor, the only quantity they use, was already computed.
+
+**Change.** `repair.R` refits only those cells with the identical `cv.glmnet` call, genes, design, inner folds and seeds, without the `survfit` step. It must reproduce a successful ridge fold of each repaired endpoint exactly. Overall-survival cells are never repaired. No rule, model, seed or metric changes. The fold audit marks repaired cells (`repaired = TRUE`).
+
+### Amendment 2, 2026-12-23: a damaged input cache
+
+**What happened.** The first run was stopped at its time limit after 59 of 100 folds and resumed. The resumed session rewrote `prepared.rds`, the cache its workers read. That file was damaged: it loaded with only a warning ("invalid or incomplete compressed data"), and 7 gene counts of one patient differed from two independently written copies. The 41 folds of the resumed session (DSS/PFI only) were computed from it. The determinism rerun and the ridge repair check exposed this: the 59 earlier folds matched the rerun exactly, and every later fold compared did not.
+
+**Seen.** All first-aggregation results, including the DSS and PFI HYDRA refits that were affected. M0, OS-trained, clinical and richer results do not use the damaged counts.
+
+**Change.** The 41 folds are discarded and recomputed with the same code and seeds. `run.R` now fails on any warning while loading the cache and checks the counts against a checksum. No rule, model, seed or metric changes.
+
+### Amendment 3, 2026-12-23: amendment 1 is withdrawn
+
+**What happened.** The cells that amendment 1 refitted were checked before any result from them was computed. The first recomputed DSS cell (repeat 3, fold 1) returned a linear predictor with a standard deviation of about 3e5, against about 1.6 for the reproduced successful DSS fold and 0.8 to 1.1 for every overall-survival ridge fold. The overflow was a symptom of a diverged fit, not a fault confined to the unused risk step. Amendment 1's premise was wrong.
+
+**Change.** `repair.R` and its test are removed. The original rule applies: a fold with a fitting error or a non-converged fit fails, so the DSS and PFI ridge refits are suppressed. The fold audit gains `lp_sd`, the spread of each cell's linear predictor, as a diagnostic. It triggers no rule. No result from the refitted cells was aggregated or reported.
+
+## Amendment 2026-12-23: WP6 `external` open parameters
+
+The text below was recorded in [docs/R4_EXTERNAL.md, section 1](R4_EXTERNAL.md) by its package and appended here on 2026-12-23 by WP9, because the package did not own this file. It is copied from that record; headings are moved down a level. The timing statements inside it are the package's own.
+
+The plan does not fix the following. They were set in `analysis/r4/external/functions.R` on 2026-12-23, before the bootstrap and simulation steps computed anything, and after the Round 3 results were known. `docs/R4_SPEC.md` is outside this package's owned paths, so this section records the amendment for the integrator to append there.
+
+| Parameter | Value |
+| --- | --- |
+| Seeds | package seed 2026122306; bootstrap +1; RECA-EU +2; calibration population +10; independent check +11; cohort seed = 2026122306 + 1000 + ((scenario - 1) * 10 + (size - 1)) * 10000 + cohort; Round 3 reproductions keep their Round 3 seeds |
+| CPTAC-3 bootstrap | 10,000 paired patient draws |
+| Simulation sizes | 171, 342, 684, 1,368 patients (1, 2, 4, 8 times) |
+| Interval inside the simulation | percentile 95%, 1,000 paired draws, as in Round 3 |
+| Scores | smoothed bootstrap of the 171 observed (clinical, augmented) pairs, kernel 0.1, mean and covariance preserved |
+| Hazard | proportional, Weibull baseline, shape from a marginal fit to the 171 patients |
+| Truth | population Harrell C (size 1,000,000) under the simulated censoring; clinical C held at the observed value; augmented-score effect solved for delta C |
+| Censoring | reverse Kaplan-Meier of CPTAC-3 follow-up, independent of scores |
+| Events | expected fraction held at 30/171 |
+
+## Amendment 2026-12-23: WP4 `refit` open parameters
+
+The text below was recorded in [docs/R4_REFIT.md, section 1](R4_REFIT.md) by its package and appended here on 2026-12-24 by WP10, because the package did not own this file. It is copied from that record. The timing statements inside it are the package's own. The post hoc machine-fault check added on 2026-12-24 is in section 2 of that document and is not part of this amendment.
+
+[R4_SPEC.md](R4_SPEC.md) fixes the package. The points below fill in definitions it leaves open. They were written after the synthetic tests and before any Round 4 fit on the TCGA data.
+
+**Fits.** `r3_fit_pipeline()` and everything it calls are used unchanged (specification `r3-full-refit-1.1`, stream seed 2026122201, 5 ridge inner folds, runtime-fault pattern and 5 retries). [fit.R](../analysis/r4/refit/fit.R) only adds a record of the genes `select_hydra_gene()` holds on entry (reproducible DEGs) and on return (the **shortlist**: genes passing every HYDRA gate). Stream 1 is the full-cohort fit and stream d + 1 is draw d, for d up to 500, so draws 0–60 keep Round 3's streams.
+
+**Prefix acceptance.** Draws 0–60 are refitted from scratch, not copied. Against the stored Round 3 records, the extension is accepted only if the streams, input hashes and cohort digest match, all non-numeric fields and bootstrap rows are identical, and every metric, linear predictor and three-year risk differs by at most 1e-8. Exact identity is also reported. The four Round 3 tables are rebuilt from draws 0–60 and compared with the committed files.
+
+**Independent rerun.** 20 draw IDs are sampled without replacement from 1–500 with `set.seed(2026122304, "Mersenne-Twister", "Inversion", "Rejection")`. They are refitted by new processes in a separate directory and compared with the main run (rows, predictions, gene sets).
+
+**Failures.** Statistical failures (a clinical level without a death, no event, no shared comparable pairs) are kept and never redrawn. A draw failing with any other message, including a runtime fault that survives its 5 retries, is re-executed on the same stream up to 3 more times. The replaced record is kept.
+
+**Validity.** As in Round 3, a contrast is reported only if at least 95% of the planned draws are valid, applied to each prefix (60, 100, 250, 500 draws).
+
+**Monte Carlo standard errors.** Harrell, .632 and OOB mean: analytic (SD / √B, times 0.632 for .632). .632+: delete-one-draw jackknife. Interval limits: SD over 2,000 resamples of the draws (seed 2026122304). These describe only the error from a finite number of draws, not sampling uncertainty about patients.
+
+**Stability diagnostics** (bootstrap diagnostics, with no false-selection error guarantee; draws with a fitted pipeline):
+- Selection frequency: share of draws whose HYDRA gene is the gene. Inclusion probability: share of draws whose shortlist contains it.
+- Fallback frequency: share of draws where HYDRA reduces to the clinical model.
+- Selection entropy: plug-in Shannon entropy (bits) of the chosen gene, with "none" as a category. The Miller–Madow correction is also given.
+- Pairwise Jaccard: intersection over union of two draws' shortlists, over all pairs. A pair of two empty shortlists is undefined and counted. The same overlap for reproducible-DEG sets is reported as context.
+
+## Amendment 2026-12-24: WP5 `reordering` open parameters
+
+The text below was recorded in [analysis/r4/reordering/amendment.md](../analysis/r4/reordering/amendment.md) by its package and appended here on 2026-12-24 by WP10, because the package did not own this file. It is copied from that record. The timing statements inside it are the package's own.
+
+Written after the synthetic tests and a timing run on synthetic data, and before any WP5 quantity was computed from the TCGA predictions. Seen before writing: the WP4 results in `docs/R4_REFIT.md`, the column names and row counts of the two WP4 input files, the number of HYDRA fallback and unfitted-ridge rows, the marginal counts of stage, grade, sex and death, and the range and median of the number of draws in which a patient is out of bag. No linear predictor of two patients had been compared.
+
+1. **Pairs.** 517 patients. A pair is comparable when the patient with the shorter time died, or at equal times one died and the other was censored (the rule of `survival::concordance` and of the within-fold audit). The pair enters a draw only when both patients are out of bag in it. Credit is 1 when the patient who died earlier has the higher linear predictor, 0.5 when the two are exactly equal, 0 otherwise. A pair needs at least 30 such draws.
+2. **Net correction probability.** Mean over a pair's joint draws of augmented credit minus clinical credit, in [-1, 1].
+3. **Consistent pairs (primary).** Beneficial: a correction (clinical credit 0, augmented 1) in at least 80% of the pair's joint draws. Harmful: a harm (1 to 0) in at least 80%. The denominator is all eligible pairs; draws without a change count against agreement.
+4. **Secondary, descriptive.** Directional agreement: among pairs whose ordering changed (correction or harm) in at least 10 draws, the fraction in which at least 80% of the changes were corrections, or harms.
+5. **Fallback draws.** A HYDRA draw with no qualifying gene uses the clinical prediction: it counts among a pair's joint draws and contributes no change. It has no gene, so it is left out of the gene stratification. The primary counts are also reported without it, as a sensitivity.
+6. **Same or different gene.** Over ordered pairs of distinct draws of one eligible patient pair: the probability that the pair is corrected (harmed) in the second draw given that it was in the first, separately for second draws with the same and with a different selected gene, pooled over patient pairs, beside the unconditional probability.
+7. **Permutation reference.** 1,000 permutations per arm. Augmented orderings are permuted among the pair observations of one draw that share the clinical credit (wrong, tied, right) and the decile of the absolute clinical linear-predictor difference within that draw and credit. Clinical credit is held fixed because a correction is only possible where the clinical order is wrong. The reference keeps the number of corrections and harms of every draw and stratum, and the selected gene of every draw, and breaks the link between a change and the particular patient pair. Reported: mean, 2.5th and 97.5th percentiles, minimum, maximum and the number of permutations at least as large as observed. No test or p-value is claimed: pairs share patients and draws share data.
+8. **Participation.** For each patient, corrections and harms summed over the patient's eligible pairs and their joint draws, divided by the number of those pair-draws; summarised by stage and by grade. A pair-draw counts for both members.
+9. **Seeds.** `Mersenne-Twister`, `Inversion`, `Rejection`; HYDRA permutations 2026122305 + 1, ridge + 2.
+
+## Amendment 2026-12-24: WP7 `inference` open parameters
+
+The text below was recorded in [analysis/r4/inference/amendment.md](../analysis/r4/inference/amendment.md), also in [docs/R4_INFERENCE.md, section 1](R4_INFERENCE.md), by its package and appended here on 2026-12-24 by WP10, because the package did not own this file. It is copied from that record. The timing statements inside it are the package's own.
+
+Written before any WP7 p-value or adjusted value was computed. Seen before writing: every Round 3 and Round 4 estimate and interval, the WP1 plus-one tail probabilities, the two RECA-EU null-centred p-values of WP6, and the structure of the saved prediction files. All of this is retrospective and exploratory. Adjustment does not restore confirmatory status, and every cohort except CPTAC-3 and RECA-EU had been inspected before Round 3.
+
+1. **Level and method.** Holm step-down, two-sided, family-wise level 0.05 within each family. No adjustment across families.
+2. **Test for patient-bootstrap contrasts.** p = (1 + #{b: |d*_b - d| >= |d|}) / (B + 1), where d is the point estimate and d*_b a paired patient-bootstrap replicate (the WP6 definition). B = 10,000. Predictions and locked scores stay fixed, so tests are conditional on the saved fits. Censoring weights (Brier, Uno's C, AUC) are re-estimated in every draw. A non-finite replicate is dropped and counted; more than 1% stops the run.
+3. **Test for refit contrasts (WP4).** No new refits. The 500 saved draws are used: p = (1 + #{b: |boot_b - apparent| >= |estimate|}) / 501, the null-centred form of the location-shifted interval. The out-of-bag range and apparent values are not tested.
+4. **Test for null comparisons (WP1 lists and panels).** The stored plus-one tail probability in the direction the source package defined (upper tail for gene lists, better tail for panels), one-sided, unchanged.
+5. **Seeds.** Stream seed = 2026122307 + 7,000,000 + s, so that no WP7 seed equals a package seed, a WP5 permutation seed (2026122306, 2026122307) or a WP6 simulation cohort seed. s: 1 GSE29609, 2 E-MTAB-1980, 3 CPTAC-3, 4 Dartmouth D1, 5 Dartmouth D2, 8 TCGA full cohort, 9 TCGA M0, 10 TCGA DSS, 11 TCGA PFI. Contrasts on the same patients share draws. RNG: R default (Mersenne-Twister, inversion, rejection).
+6. **Families.** One family per package, cohort and endpoint, holding every tested contrast, metric and horizon in it, except where the specification defines the family.
+   - `external14`: delta C of the 14 Round 3 transfer cells (as specified, across cohorts).
+   - `endpoints_full_cohort_os`, `endpoints_m0_os`, `endpoints_dss`, `endpoints_pfi`: every non-suppressed delta C and delta Brier row of the WP3 paired table for that analysis. The curated-OS-time rows are a sensitivity and are outside.
+   - `metrics_tcga`: Uno's C and AUC at 1, 3 and 5 years, each arm minus clinical (WP2).
+   - `metrics_external_emtab1980`, `metrics_external_cptac3`, `metrics_external_dartmouth`: augmented minus clinical Uno's C and AUC at supported horizons. WP2's external Harrell C rows repeat `external14` and are not tested again.
+   - `refit`: the Harrell-corrected, .632 and .632+ estimates, both arms, C and Brier (WP4).
+   - `nulls_lists_22`, `nulls_lists_23`: uniform and matched rows of the 22-gene and 23-gene lists (WP1). Excluding-observed and nearest-statistic schemes are outside.
+   - `nulls_random_panels`: the six panel summary rows. `nulls_panel_paired`: the three paired panel contrasts, retested here with s = 8.
+7. **Outside families.** RECA-EU (its own contrast, p as stored by WP6, not recomputed; it may share patients with GSE40435); Round 3 baseline contrasts (not a family named by the specification, and their baseline predictions were not saved); Round 3 60-draw refit rows (superseded by the 500-draw extension); levels, within-fold and other sensitivities, calibration, cumulative incidence, reordering permutation reference, orientation diagnostics and simulations (descriptive). Gene-level FDR families are counted and left unchanged.

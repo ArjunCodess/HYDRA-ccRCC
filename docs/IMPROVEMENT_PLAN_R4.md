@@ -101,13 +101,13 @@ Verify with `Rscript analysis/r4/inference/test.R` and `Rscript analysis/r4/infe
 
 **WP8 — Reproducible environment and CI (`environment`, engineering, 2–5 hours)**
 
-Additionally owns `renv.lock`, `renv/activate.R`, `.Rprofile`, `requirements-lock.txt`, `Dockerfile`, `.dockerignore`, `.github/workflows/r-tests.yml` and `environment/r4/`.
+Additionally owns `renv.lock`, `renv/activate.R`, `.Rprofile`, `requirements-lock.txt`, `.github/workflows/r-tests.yml` and `environment/r4/`.
 
-Pin R 4.6.1, compatible Bioconductor and exact package versions from the working installation, plus Python dependencies with hashes. Provide a CPU-only container and native Windows restoration instructions. Add synthetic R CI alongside the existing Python workflow, including the existing `R3_SKIP_LOCAL=1` route and all new synthetic tests. Keep raw-data runs opt-in.
+Pin R 4.6.1, compatible Bioconductor and exact package versions from the working installation, plus Python dependencies with hashes. Provide native restoration instructions. Add synthetic R CI alongside the existing Python workflow, including the existing `R3_SKIP_LOCAL=1` route and all new synthetic tests. Keep raw-data runs opt-in.
 
-Accept after a clean restore, synthetic R suite and Python verification. Record container validation as unavailable if Docker isn't installed.
+Accept after a clean restore, synthetic R suite and Python verification.
 
-Verify with `Rscript analysis/r4/environment/test.R`, `python verify.py` and `docker build -t hydra-r4 .` where supported.
+Verify with `Rscript analysis/r4/environment/test.R`, `python verify.py`.
 
 **WP9 — Artifact hygiene and verification (`artifacts`, engineering, 1–3 hours)**
 
