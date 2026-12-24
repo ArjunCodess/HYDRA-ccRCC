@@ -1,0 +1,9 @@
+draw,status,row_identical,non_numeric_fields_identical,metrics_max_abs_diff,hydra_gene_identical,bootstrap_rows_identical,lp_max_abs_diff,risk3_max_abs_diff,predictions_identical,gene_sets_identical,logged_runtime_faults,worker_crashes
+260,ok,TRUE,TRUE,0,TRUE,TRUE,0,0,TRUE,TRUE,1,0
+306,ok,TRUE,TRUE,0,TRUE,TRUE,0,0,TRUE,TRUE,1,0
+388,ok,TRUE,TRUE,0,TRUE,TRUE,0,0,TRUE,TRUE,1,0
+476,ok,TRUE,TRUE,0,TRUE,TRUE,0,0,TRUE,TRUE,0,1
+483,ok,TRUE,TRUE,0,TRUE,TRUE,0,0,TRUE,TRUE,0,1
+488,ok,TRUE,TRUE,0,TRUE,TRUE,0,0,TRUE,TRUE,0,1
+491,ok,TRUE,TRUE,0,TRUE,TRUE,0,0,TRUE,TRUE,0,1
+497,ok,TRUE,TRUE,0,TRUE,TRUE,0,0,TRUE,TRUE,1,0

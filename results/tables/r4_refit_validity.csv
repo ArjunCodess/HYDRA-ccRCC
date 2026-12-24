@@ -1,0 +1,17 @@
+draws,contrast,metric,planned,status_ok,status_failed,status_brier_unsupported,valid,valid_fraction,meets_min_valid
+60,hydra_minus_clinical,c,60,60,0,0,60,1,TRUE
+60,hydra_minus_clinical,brier3,60,60,0,0,60,1,TRUE
+60,ridge_minus_clinical,c,60,60,0,0,60,1,TRUE
+60,ridge_minus_clinical,brier3,60,60,0,0,60,1,TRUE
+100,hydra_minus_clinical,c,100,100,0,0,100,1,TRUE
+100,hydra_minus_clinical,brier3,100,100,0,0,100,1,TRUE
+100,ridge_minus_clinical,c,100,100,0,0,100,1,TRUE
+100,ridge_minus_clinical,brier3,100,100,0,0,100,1,TRUE
+250,hydra_minus_clinical,c,250,250,0,0,250,1,TRUE
+250,hydra_minus_clinical,brier3,250,250,0,0,250,1,TRUE
+250,ridge_minus_clinical,c,250,250,0,0,250,1,TRUE
+250,ridge_minus_clinical,brier3,250,250,0,0,250,1,TRUE
+500,hydra_minus_clinical,c,500,500,0,0,500,1,TRUE
+500,hydra_minus_clinical,brier3,500,500,0,0,500,1,TRUE
+500,ridge_minus_clinical,c,500,500,0,0,500,1,TRUE
+500,ridge_minus_clinical,brier3,500,500,0,0,500,1,TRUE
