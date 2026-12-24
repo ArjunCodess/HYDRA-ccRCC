@@ -2,7 +2,7 @@
 
 Ready-to-paste text, each in a de-anonymised (A) and a blinded (B) version. Research use only. Checked against the repository on 2026-12-24.
 
-**Before sharing an anonymised copy**, the text alone is not enough. The GitHub repository is public and names the author, so do not link it. Build the anonymous copy without Git history, `LICENSE` copyright line, `CITATION.cff`, the README clone URL, manuscript sources with the author block, and local paths or author names in logs and documents. Search the copy for the author's name, handle and email. No such copy exists yet, and the blinded blocks say so; change that sentence only after the copy is built and offered to reviewers.
+**Anonymised copy.** `python tools/make_anonymous_export.py` builds it outside the repository and audits it for identity terms. The GitHub repository is public and names the author, so do not link it. The CHIL 2027 manuscript carries its own end sections; the blocks below are for other venues.
 
 ## (a) Data availability
 
@@ -12,7 +12,7 @@ Ready-to-paste text, each in a de-anonymised (A) and a blinded (B) version. Rese
 
 ### B. Blinded
 
-> All analyses use existing public data; no new data were generated from patients and raw cohort files are not redistributed. Sources are TCGA-KIRC (Genomic Data Commons) and the TCGA Clinical Data Resource; GEO GSE40435, GSE53757, GSE29609 and GSE337928; ArrayExpress E-MTAB-1980; CPTAC-3 (GDC, with PDC studies PDC000127 and PDC000411); ICGC RECA-EU (release 28); TRACERx Renal; the CheckMate 025 supplementary data; Human Protein Atlas v25.1; and published consensus tumor purity estimates. Source locations, input hashes and derived tables will be released with the code; an anonymised copy is not yet available. The release includes some derived patient-level tables with public study identifiers, survival outcomes and model predictions. Source data remain subject to their providers' terms.
+> All analyses use existing public data; no new data were generated from patients and raw cohort files are not redistributed. Sources are TCGA-KIRC (Genomic Data Commons) and the TCGA Clinical Data Resource; GEO GSE40435, GSE53757, GSE29609 and GSE337928; ArrayExpress E-MTAB-1980; CPTAC-3 (GDC, with PDC studies PDC000127 and PDC000411); ICGC RECA-EU (release 28); TRACERx Renal; the CheckMate 025 supplementary data; Human Protein Atlas v25.1; and published consensus tumor purity estimates. Source locations, input hashes and derived tables are released with the anonymised code. The release includes some derived patient-level tables with public study identifiers, survival outcomes and model predictions. Source data remain subject to their providers' terms.
 
 ### Tracked patient-level tables (for the record, not for pasting)
 
@@ -39,7 +39,7 @@ They are also in Git history. Whether each provider's terms allow this redistrib
 
 ### B. Blinded
 
-> Code will be released under the MIT License; an anonymised copy is not yet available. R package versions (R 4.6.1) and hashed Python requirements are pinned. A single command (`python verify.py`) checks the saved results offline; it does not refit models. Model refits are opt-in pipeline switches that need the downloaded public inputs. Continuous-integration workflows for Ubuntu and Windows are included. No container files are provided.
+> Anonymised code is provided with the submission under the MIT License. R package versions (R 4.6.1) and hashed Python requirements are pinned. A single command (`python verify.py`) checks the saved results offline; it does not refit models. Model refits are opt-in pipeline switches that need the downloaded public inputs. Continuous-integration workflows for Ubuntu and Windows are included. No container files are provided.
 
 ## (c) Use of AI tools
 

@@ -102,12 +102,12 @@ print(f"PASS: {len(pages)} PDF pages; current estimates, figures, paired audits,
       f"AI disclosure, and all {len(genes)} priority genes present.")
 
 # Conference versions: page budget, double-blind scan and the same current values.
-IDENTIFIERS = (r"prakash", r"arjun", r"vijay", r"github", r"hydra-ccrcc",
+IDENTIFIERS = (r"prakash", r"arjun", r"vijay", r"vpanand", r"github", r"hydra-ccrcc",
                r"[\w.+-]+@[\w-]+\.\w+", r"https?://", r"www\.", r"[A-Z]:[\\/]Users",
                # The procedure name and repository files would lead a reader to the public repository.
                r"hydra", r"\bdocs/", r"\banalysis/", r"\bresults/(tables|figures|archive)", r"\bpaper/",
                r"environment/r4", r"\w\.(py|ps1|md|csv)\b", r"run_pipeline", r"claim_evidence")
-RAW_IDENTIFIERS = (rb"prakash", rb"arjun", rb"github", rb"hydra", rb"[A-Z]:[\\/]+Users")
+RAW_IDENTIFIERS = (rb"prakash", rb"arjun", rb"vpanand", rb"github", rb"hydra", rb"[A-Z]:[\\/]+Users")
 
 
 def object_bytes(document):
@@ -134,11 +134,35 @@ def compiled(name):
     return document, texts
 
 
-for name, body_limit, body_floor in (("chil_main.pdf", 10, 8), ("workshop.pdf", 4, 1)):
+# The CHIL page limit ends where the required end sections begin; the workshop limit ends at the references.
+CONFERENCE = (
+    ("chil2027.pdf", r"Data and Code Availability", 10, 8,
+     ("includingzero", "Holm", "criterion", "inferred", "OpenAICodex", "Anonymisedcodeisprovidedwiththesubmission",
+      "DataandCodeAvailability", "InstitutionalReviewBoard(IRB)", "StatementonAIUse",
+      "doesnotrequireIRBapproval", "ConferenceonHealth,Inference,andLearning(CHIL)2027", "LEAVEUNSET")),
+    ("workshop.pdf", r"(^|\n)\s*References\s*\n", 4, 1,
+     ("includingzero", "Holm", "criterion", "inferred", "OpenAICodex", "anonymisedcopyisnotyetavailable")),
+)
+
+
+def body_text(page):
+    """Page text without the margin line numbers, which would otherwise split phrases."""
+    parts = []
+
+    def keep(value, cm, tm, font, size):
+        x = tm[4] * cm[0] + tm[5] * cm[2] + cm[4]
+        if not (value.strip().isdigit() and (x < 66 or x > 546)):
+            parts.append(value)
+
+    page.extract_text(visitor_text=keep)
+    return "".join(parts).replace("\u2212", "-").translate(cork_ligatures)
+
+
+for name, end_marker, body_limit, body_floor, phrases in CONFERENCE:
     document, texts = compiled(name)
-    reference_page = next(i for i, page in enumerate(texts) if re.search(r"(^|\n)\s*References\s*\n", page))
-    # Workshop references start on a fresh page; the CHIL text can end on the page where they start.
-    body_pages = reference_page if name == "workshop.pdf" else reference_page + 1
+    end_page = next(i for i, page in enumerate(texts) if re.search(end_marker, page))
+    # Workshop references start on a fresh page; the CHIL text can end on the page where the end sections start.
+    body_pages = end_page if name == "workshop.pdf" else end_page + 1
     assert body_floor <= body_pages <= body_limit, f"{name}: {body_pages} main-text pages"
     joined = "\n".join(texts)
     metadata = " ".join(str(value) for value in (document.metadata or {}).values())
@@ -155,11 +179,14 @@ for name, body_limit, body_floor in (("chil_main.pdf", 10, 8), ("workshop.pdf", 
         found = re.search(pattern, raw, re.I)
         assert not found, f"{name} is not blind inside a PDF object: {found.group(0)!r}"
     assert b"/PTEX." not in raw, f"{name} embeds source file paths"
-    compact_text = re.sub(r"\s+", "", joined)
+    body = "\n".join(body_text(page) for page in document.pages)
+    # Compare without whitespace or end-of-line hyphenation.
+    compact_text = re.sub(r"\s+", "", re.sub(r"(?<=[a-z])-\s*\n\s*(?=[a-z])", "", body))
     assert "Anonymous" in joined and "??" not in joined
+    assert "Preprint" not in joined and "Under review" not in joined, f"{name} carries a venue or preprint notice"
     for key in ("StabDistinct", "StabJaccard", "PanelCMean", "PanelCObs", "RecaDelta", "HolmCptac",
                 "HolmRefitRidge", "WithinRidge"):
         assert r4_macros[key].strip("$").replace("\\%", "%") in compact_text, f"{name} lacks {key}"
-    for phrase in ("includingzero", "Holm", "criterion", "inferred", "OpenAICodex", "anonymisedcopyisnotyetavailable"):
+    for phrase in phrases:
         assert phrase in compact_text, f"{name} lacks: {phrase}"
     print(f"PASS: {name}: {body_pages} main-text pages, {len(texts)} in total; blind scan clean.")

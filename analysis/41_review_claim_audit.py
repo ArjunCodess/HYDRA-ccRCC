@@ -91,7 +91,7 @@ assert "no funding and no conflicts" in main
 # Conference versions: same citation keys, macros and dependencies, and every limiting result stated.
 paired = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}",
                          (root / "paper/paired_macros.tex").read_text(encoding="utf-8")))
-for name in ("chil_main.tex", "workshop.tex"):
+for name in ("chil2027.tex", "workshop.tex"):
     source = (root / "paper" / name).read_text(encoding="utf-8")
     used = {key.strip() for group in re.findall(r"\\cite\w*\{([^}]+)\}", source) for key in group.split(",")}
     assert used <= keys, f"Undefined citation keys in {name}: {used - keys}"

@@ -80,6 +80,8 @@ files <- c(files, "environment/limitations_sensitivity_sessionInfo.txt",
            "renv.lock", "requirements-lock.txt", ".github/workflows/r-tests.yml",
            list.files("environment/r4", recursive = TRUE, full.names = TRUE))
 files <- sort(unique(files[file.exists(files) & !dir.exists(files)]))
+# Camera-ready copies name the author, are ignored by Git and are absent from clean checkouts.
+files <- files[!grepl("_camera\\.pdf$", files)]
 # Command logging continues after manifest generation. It is an execution record,
 # not an immutable result dependency, and is deliberately excluded here.
 files <- files[!grepl("(run_manifest|revision_command_log)\\.csv$", files)]

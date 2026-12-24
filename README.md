@@ -50,12 +50,12 @@ Full regeneration is a Windows PowerShell workflow and needs more:
 | Round 2 refit, transfer, cached curves | `-R2Refit`, `-R2Transfer`, `-R2Cached` (see Round 2 commands) |
 | Round 3 refit, external check, baselines | `-R3FullRefit`, `-R3External`, `-R3Baselines` (see Round 3 commands) |
 | Round 4 analyses | `-R4Refit`, `-R4Reordering`, `-R4Nulls`, `-R4Metrics`, `-R4Endpoints`, `-R4External`, `-R4Inference` (see Round 4 commands) |
-| Rebuild the paper | `.\build_paper.ps1` (`-Target chil`, `workshop` or `all` for the blinded conference versions; `chil-camera` and `workshop-camera` with the author name), then refresh the provenance records in the order given under Regeneration |
+| Rebuild the paper | `.\build_paper.ps1` (`-Target chil2027`, `workshop` or `all` for the blinded conference versions; `chil2027-camera` and `workshop-camera` write untracked copies with the author name), then refresh the provenance records in the order given under Regeneration |
 | Regenerate this README from the saved tables | `Rscript analysis/30_update_readme.R` |
 
 ## Manuscript and evidence
 
-- Submission versions: [blinded CHIL-style paper](paper/chil_main.pdf) and [blinded 4-page version](paper/workshop.pdf), with [submission notes](docs/SUBMISSION_NOTES.md), a [TRIPOD+AI self-assessment](docs/TRIPOD_AI_CHECKLIST.md) and [artifact statements](docs/ARTIFACT_STATEMENTS.md). `analysis/paper_final.py` writes their extra macros, tables and blinded inputs; `Rscript analysis/blind_figures.R` redraws the four figures that name the procedure.
+- Submission versions: [double-blind CHIL 2027 paper](paper/chil2027.pdf) in the official PMLR/JMLR template and [blinded 4-page version](paper/workshop.pdf), not in a venue template, with [submission notes](docs/SUBMISSION_NOTES.md), a [TRIPOD+AI self-assessment](docs/TRIPOD_AI_CHECKLIST.md) and [artifact statements](docs/ARTIFACT_STATEMENTS.md). `analysis/paper_final.py` writes their extra macros, tables and blinded inputs; `Rscript analysis/blind_figures.R` redraws the four figures that name the procedure. `python tools/make_anonymous_export.py` writes the anonymised code supplement outside the repository.
 - [Revised manuscript](paper/main.pdf) and [LaTeX source](paper/main.tex), with procedural details and complete tables in [the supplement](paper/supplement.tex).
 - [Candidate ledger](results/tables/candidate_ledger.csv) contains one row per mapped gene and cohort/model evidence; [the schema](docs/CANDIDATE_LEDGER_SCHEMA.md) explains missing assessments and diagnostic branches.
 - [Review response matrix](docs/ICBINB_REVIEW_RESPONSE_MATRIX.md) connects the revision to the supplied review summary.
