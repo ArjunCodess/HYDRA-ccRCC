@@ -8,17 +8,23 @@ twice each in concurrent, isolated temporary workspaces. Regenerated tables must
 match each other and the committed tables byte for byte after normalizing line
 endings. The unit tests include the checks of the saved Round 3 tables
 (analysis/tests/test_r3_tables.py, test_r3_full_refit.py, test_r3_external_python.py).
-R fits are not run.
+It also runs each analysis/tests/r4_*.py, which the discover pattern misses, and
+checks that no Round 4 result holds a patient identifier or exceeds 5,000,000 bytes.
+
+This checks saved results only. It reports whether local inputs are present but never
+uses them: R fits are not run, so a pass is not a full local reproduction.
 """
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import NoReturn
 
 INPUT = "results/tables/nested_benchmark_predictions.csv"
 # SHA-256 of the cached predictions with CRLF normalized to LF. Update only when the
@@ -26,6 +32,19 @@ INPUT = "results/tables/nested_benchmark_predictions.csv"
 INPUT_SHA256 = "53fae4c4e74774b7e75aa082bf8df4b88a1aa64f9bdf5fdb930a226fd35a931e"
 SCRIPTS = ("within_fold", "risk_audit", "r2_decision_curve")
 TIMEOUT_SECONDS = 900
+# Inputs that Git does not carry. A lightweight checkout has none of them.
+LOCAL_INPUTS = {
+    "raw downloads": "data/raw",
+    "processed inputs": "data/processed",
+    "locked transfer model": "tmp/r2-transfer/locked_model.rds",
+    "Round 3 score files": "tmp/r3-external/scores",
+    "project R library": "environment/R-library",
+}
+R4_MAX_BYTES = 5_000_000
+# TCGA, CPTAC-3, Dartmouth, GEO sample file and ICGC donor identifiers.
+IDENTIFIER_PATTERN = re.compile(
+    r"TCGA-[0-9A-Z]{2}-[0-9A-Z]{4}|\bC3[LN]-\d{5}|\bDCC\d+N?\b|\bGSM\d{6,}_|\bDO\d{4,}\b"
+)
 
 parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
@@ -41,21 +60,23 @@ env = {
     "HTTPS_PROXY": "http://127.0.0.1:9",
     "ALL_PROXY": "http://127.0.0.1:9",
 }
+# r4_refit.py would otherwise check whatever tables this variable points at.
+env.pop("R4_REFIT_TABLES", None)
 
 
-def fail(message):
+def fail(message: str) -> NoReturn:
     raise SystemExit(f"FAIL {message}")
 
 
-def content(path):
+def content(path: Path) -> bytes:
     return path.read_bytes().replace(b"\r\n", b"\n")
 
 
-def digest(path):
+def digest(path: Path) -> str:
     return hashlib.sha256(content(path)).hexdigest()
 
 
-def run(label, command, cwd):
+def run(label: str, command: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
     result = subprocess.run(
         command, cwd=cwd, env=env, capture_output=True, text=True, timeout=TIMEOUT_SECONDS
     )
@@ -64,7 +85,7 @@ def run(label, command, cwd):
     return result
 
 
-def regenerate(name, attempt, scratch):
+def regenerate(name: str, attempt: int, scratch: Path) -> bytes:
     work = scratch / f"{name}-{attempt}"
     shutil.copytree(root / "analysis", work / "analysis", ignore=shutil.ignore_patterns("__pycache__"))
     (work / INPUT).parent.mkdir(parents=True)
@@ -78,6 +99,27 @@ def regenerate(name, attempt, scratch):
     return content(output)
 
 
+def describe_checkout() -> str:
+    present = [label for label, path in LOCAL_INPUTS.items() if (root / path).exists()]
+    if not present:
+        return "lightweight checkout (no local inputs); checking saved results only"
+    return f"local inputs present ({', '.join(present)}) but not used; checking saved results only"
+
+
+def check_r4_outputs() -> int:
+    outputs = sorted(path for folder in ("tables", "figures")
+                     for path in root.glob(f"results/{folder}/**/r4_*") if path.is_file())
+    for path in outputs:
+        name = path.relative_to(root).as_posix()
+        if path.stat().st_size > R4_MAX_BYTES:
+            fail(f"{name} exceeds {R4_MAX_BYTES} bytes; keep it under tmp/r4/")
+        # Do not echo the match: this message lands in public CI logs.
+        if path.suffix == ".csv" and IDENTIFIER_PATTERN.search(path.read_text(encoding="utf-8-sig")):
+            fail(f"{name} contains a patient or sample identifier")
+    return len(outputs)
+
+
+print(f"ok mode {describe_checkout()}")
 if digest(root / INPUT) != args.input_sha256:
     fail(f"input hash mismatch for {INPUT}: expected {args.input_sha256}, got {digest(root / INPUT)}")
 print(f"ok input {digest(root / INPUT)} {INPUT}")
@@ -103,6 +145,20 @@ tests = run("unit tests", [sys.executable, "-m", "unittest", "discover", "-s", "
 if "Ran 0 tests" in tests.stderr:
     fail("unit tests discovered no tests in analysis/tests")
 print("ok unit tests " + next(line for line in tests.stderr.splitlines() if line.startswith("Ran ")))
+
+for script in sorted(root.glob("analysis/tests/r4_*.py")):
+    name = script.relative_to(root).as_posix()
+    lines = run(f"Round 4 test {name}", [sys.executable, str(script)], root).stderr.splitlines()
+    ran = next((line for line in lines if line.startswith("Ran ")), None)
+    if ran is None:
+        fail(f"Round 4 test {name} reported no unittest result")
+    skipped = next((line for line in lines if line.startswith("OK (skipped=")), "")
+    if ran.startswith("Ran 0 ") and not skipped:
+        fail(f"Round 4 test {name} discovered no tests")
+    label = "skip" if ran.startswith("Ran 0 ") else "ok"
+    print(f"{label} round 4 test {name}: {ran} {skipped}".rstrip())
+
+print(f"ok round 4 outputs {check_r4_outputs()} files, no identifiers, none over {R4_MAX_BYTES} bytes")
 
 for name in SCRIPTS:
     if not (root / f"analysis/{name}.py").is_file():

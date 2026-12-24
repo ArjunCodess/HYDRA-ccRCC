@@ -37,6 +37,14 @@ r3-baselines/
 results/archive/normalization_20261004/nested_cv_fold_checkpoints/
 results/archive/normalization_20261004/nested_benchmark_checkpoints/
 
+# Round 4 results are aggregate only. These names are for patient-level or binary outputs, which
+# belong under tmp/r4/. verify.py also checks content and size, which ignore rules cannot.
+results/**/r4_*predictions*
+results/**/r4_*patients_*
+results/**/r4_*patient_level*
+results/**/r4_*oob_lp*
+results/**/r4_*.rds
+
 # OS/editor
 .DS_Store
 Thumbs.db

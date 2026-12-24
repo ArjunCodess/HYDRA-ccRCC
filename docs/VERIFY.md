@@ -2,12 +2,24 @@
 
 `python verify.py` runs the offline Python checks from the repository root or any other directory. It needs Python 3.10 or newer and only the standard library. CI (`.github/workflows/verify.yml`) runs the same command on Ubuntu 24.04 and Windows Server 2025 on every push and pull request, and asserts Python 3.12.7 on both runners. The verifier performs cached calculations offline and gives its child processes a dead local proxy.
 
+## What a pass means
+
+| Level | What you need | How to check it | What it shows |
+| --- | --- | --- | --- |
+| Lightweight checkout | the Git files and Python | `python verify.py` | saved tables are consistent with each other and with the committed Python scripts |
+| Restored R environment | plus `environment/r4/restore.R` | `Rscript environment/r4/run_r_tests.R` | R code passes synthetic fixtures and checks of committed tables, without raw data |
+| Full local reproduction | plus downloaded inputs and the locked model | the opt-in routes of `run_pipeline.ps1` and the Round 4 `run.R` scripts | analyses can be recomputed and compared with the saved tables |
+
+The first line of the check list, `ok mode ...`, says whether local inputs (`data/`, the locked model, Round 3 scores, the project R library) are present. `verify.py` never uses them, so its pass is the first level on every machine. It does not restore artifacts or rerun R.
+
 ## Checks, in order
 
 1. **Input hash.** `results/tables/nested_benchmark_predictions.csv` must match the SHA-256 pinned in `verify.py` (computed after normalizing CRLF to LF, so Windows and Linux checkouts agree). Hashes of all `*.py` sources are printed for the record; they are not pinned, because the scripts are expected to change.
 2. **Syntax.** Every `*.py` file in the root and under `analysis/` must parse.
-3. **Unit tests.** `python -m unittest discover -s analysis/tests` must pass and discover at least one test. New `test_*.py` files are picked up automatically, so CI needs no change; this includes the Round 3 table checks below. The R tests in `analysis/tests` run in `run_pipeline.ps1` and are not part of CI.
-4. **Deterministic regeneration.** `analysis/within_fold.py`, `analysis/risk_audit.py` and `analysis/r2_decision_curve.py` each run twice concurrently as `python analysis/<name>.py` in separate temporary workspaces. Each workspace holds a copy of `analysis/` and the predictions CSV, with `PYTHONHASHSEED=0`. A run fails if it exits nonzero, writes no `results/tables/<name>.csv` or changes its input. The two outputs must be identical, and must equal the committed table after line-ending normalization.
+3. **Unit tests.** `python -m unittest discover -s analysis/tests` must pass and discover at least one test. New `test_*.py` files are picked up automatically, so CI needs no change; this includes the Round 3 table checks below. `verify.py` runs no R. The R tests that need no raw data run through `environment/r4/run_r_tests.R`, in CI through `.github/workflows/r-tests.yml` (see [R4_ENVIRONMENT.md](R4_ENVIRONMENT.md)); tests that need local data stay in `run_pipeline.ps1`.
+4. **Round 4 Python tests.** Each `analysis/tests/r4_*.py` runs as its own script, because the `test_*.py` pattern does not find them. A test whose tables are absent skips itself and is printed as `skip`; a failure or an empty test file stops the run.
+5. **Round 4 outputs.** No file matching `results/{tables,figures}/r4_*` may exceed 5,000,000 bytes, and no `r4_*.csv` may contain a TCGA, CPTAC-3, Dartmouth, GEO sample or ICGC donor identifier. This is a pattern scan, not a proof that a table holds aggregates only.
+6. **Deterministic regeneration.** `analysis/within_fold.py`, `analysis/risk_audit.py` and `analysis/r2_decision_curve.py` each run twice concurrently as `python analysis/<name>.py` in separate temporary workspaces. Each workspace holds a copy of `analysis/` and the predictions CSV, with `PYTHONHASHSEED=0`. A run fails if it exits nonzero, writes no `results/tables/<name>.csv` or changes its input. The two outputs must be identical, and must equal the committed table after line-ending normalization.
 
 The first failure stops the run with `FAIL ...` and exit status 1. The risk audit squares residuals by multiplication to avoid platform-dependent rounding from floating-point exponentiation. Its CSV writes the three Brier columns to 14 decimal places, while the audit API returns full-precision values and the uncapped reference check retains its absolute tolerance of 10⁻¹².
 
@@ -36,6 +48,29 @@ Use `-R2Refit` and `-R2Transfer` with the standard pipeline to enable stages 53 
 The Round 3 analyses are opt-in routes of `run_pipeline.ps1` and are not part of `python verify.py`, which checks the saved aggregate tables only. `-R3FullRefit` runs the selection-aware bootstrap refit (`tests/r3_full_refit_test.R`, then `r3_full_refit.R` with two workers), `-R3Baselines` runs the stage and grade baselines (`tests/test_r3_baselines.R`, then `r3_baselines.R`), and `-R3External` runs the three downloads with `python -I`, `tests/test_r3_external.R`, `r3_external_orientation.R` and `r3_external_run.R`. The external route needs `tmp/r2-transfer/locked_model.rds` from `-R2Transfer` and refuses to start without it. `-R2Cached` rejects all three. The three Round 3 R steps set `LC_ALL=C` and single-threaded BLAS for their process, and the refit and baselines also a larger initial R heap, so the logged command in `results/tables/revision_command_log.csv` shows the environment they ran under. `analysis/r3_external_search.py` is a dated network snapshot and is not in any route. Downloads, patient-level scores, count matrices and per-draw records stay under ignored `tmp/r3-*` directories.
 
 Two properties are tested rather than assumed. The association bootstrap behind the orientation decision retries a draw that raises a transient base-R error on the same resampled indices and stops the run if a draw keeps failing, so no draw is dropped and `valid_draws` in `r3_external_orientation.csv` is 1,000 for every bootstrap row (`tests/test_r3_external.R` injects both a transient and a persistent fault). `r3_external_run.R` stops if any bootstrap in `r3_external_metrics.csv` kept fewer draws than planned.
+
+## Round 4
+
+Round 4 analyses are exploratory and opt-in; each package documents its commands in `docs/R4_<ID>.md`. Their patient-level files and checkpoints stay under ignored `tmp/r4/`, and `.gitignore` also ignores `results/**/r4_*` names used for patient-level or binary output. The `r2_*` and `r3_*` checks above are unchanged.
+
+### Commands
+
+```powershell
+python verify.py                                      # offline, includes analysis/tests/r4_*.py
+Rscript environment/r4/run_r_tests.R                  # R tests that need no raw data (also in r-tests.yml)
+.\run_pipeline.ps1 -SkipInstall -ListSteps -R4Refit   # print the stages and check inputs; runs nothing
+.\run_pipeline.ps1 -SkipInstall -R2Transfer -R3FullRefit -R3External -R4Refit -R4Reordering -R4Nulls -R4Metrics -R4Endpoints -R4External -R4Inference
+```
+
+The last command recomputes every Round 4 package and the Round 2 and 3 inputs they read. It takes well over a day. The switches can also be given one at a time; the README lists what each needs and roughly how long it takes. Each switch runs the package's `test.R` and `run.R` with `LC_ALL=C` and single-threaded BLAS (the refit and endpoint fits also with a larger initial R heap). `-R4Refit` adds `run.R --draws 500 --workers 2`, `-R4External` first downloads RECA-EU with `python -I`, and `-R4Inference` runs its test after its `run.R`, because the test reads the committed tables. A switch whose input is missing, and not produced earlier in the same command, stops before anything runs. `-R2Cached` rejects all seven.
+
+The R tests that need no raw data run in `.github/workflows/r-tests.yml`; `verify.py` runs no R. Hosted results for that workflow are pending. Tests and analyses that need local data stay in `run_pipeline.ps1` and the package `run.R` scripts.
+
+A note for new R code, from a damaged cache found in WP3: `readRDS` can return data with only a warning ("invalid or incomplete compressed data"). Treat any warning while loading a cache as an error, and check the loaded object against a stored checksum.
+
+## Large and patient-level tracked tables
+
+Eight tracked tables exceed 5,000,000 bytes and several tracked tables hold patient-level rows. All are still tracked. [R4_ARTIFACTS.md](R4_ARTIFACTS.md) records why and what would have to change first.
 
 ## Run manifest
 

@@ -124,6 +124,43 @@ class VerifyFixtures(unittest.TestCase):
         self.write("analysis/risk_audit.py", STUB.format(name="risk_audit") + "\nPath('" + INPUT + "').write_text('x')\n")
         self.assert_fails("modified its input predictions")
 
+    def r4_test(self, body: str) -> None:
+        self.write("analysis/tests/r4_stub.py", "import unittest\n" + body + "\nunittest.main()\n")
+
+    def test_round4_test_runs(self) -> None:
+        self.r4_test("class T(unittest.TestCase):\n    def test_ok(self): pass")
+        self.assertIn("ok round 4 test analysis/tests/r4_stub.py: Ran 1 test", self.verify().stdout)
+
+    def test_failing_round4_test_fails(self) -> None:
+        self.r4_test("class T(unittest.TestCase):\n    def test_no(self): self.fail()")
+        self.assert_fails("Round 4 test analysis/tests/r4_stub.py exited")
+
+    def test_skipped_round4_test_is_reported(self) -> None:
+        self.r4_test("def setUpModule(): raise unittest.SkipTest('no data')\n"
+                     "class T(unittest.TestCase):\n    def test_ok(self): pass")
+        result = self.verify()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("skip round 4 test analysis/tests/r4_stub.py", result.stdout)
+
+    def test_empty_round4_test_fails(self) -> None:
+        self.r4_test("")
+        self.assertEqual(self.verify().returncode, 1)
+
+    def test_identifier_in_round4_table_fails_without_echoing_it(self) -> None:
+        self.write("results/tables/r4_stub_table.csv", "id\nTCGA-ZZ-0000\n")
+        self.assert_fails("r4_stub_table.csv contains a patient or sample identifier")
+        self.assertNotIn("TCGA-ZZ-0000", self.verify().stderr)
+
+    def test_oversized_round4_output_fails(self) -> None:
+        (self.root / "results/figures").mkdir()
+        (self.root / "results/figures/r4_stub.png").write_bytes(b"0" * 5_000_001)
+        self.assert_fails("exceeds 5000000 bytes")
+
+    def test_checkout_mode_is_reported(self) -> None:
+        self.assertIn("ok mode lightweight checkout", self.verify().stdout)
+        (self.root / "data/raw").mkdir(parents=True)
+        self.assertIn("ok mode local inputs present (raw downloads)", self.verify().stdout)
+
     def test_script_failure_reports_output(self):
         self.write("analysis/risk_audit.py", "raise SystemExit('boom')\n")
         self.assert_fails("boom")
