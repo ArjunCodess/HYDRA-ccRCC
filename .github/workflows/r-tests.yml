@@ -1,0 +1,43 @@
+name: r-tests
+
+# R tests that need no raw data: synthetic fixtures and checks of the committed tables.
+# Analyses on downloaded data are never run here; they stay opt-in through run_pipeline.ps1.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env:
+      MAKEFLAGS: -j2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.6.1"
+          use-public-rspm: true
+      - name: System libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libcurl4-openssl-dev libssl-dev libxml2-dev \
+            libpng-dev zlib1g-dev libbz2-dev liblzma-dev libuv1-dev libglpk-dev libicu-dev
+      - uses: actions/cache@v4
+        with:
+          path: environment/R-library
+          key: r-tests-${{ matrix.os }}-r4.6.1-${{ hashFiles('renv.lock', 'environment/r4/test-packages.txt', 'environment/r4/restore.R', 'environment/r4/common.R') }}
+      - name: Restore locked packages
+        run: Rscript environment/r4/restore.R --tests
+      - name: R tests (no raw data)
+        run: Rscript environment/r4/run_r_tests.R

@@ -1,0 +1,16 @@
+# Packages the raw-data-free R suite loads or calls (environment/r4/run_r_tests.R).
+# restore.R --tests installs these and their hard dependencies from renv.lock.
+AnnotationDbi
+Biobase
+DESeq2
+SummarizedExperiment
+dplyr
+ggplot2
+glmnet
+jsonlite
+processx
+ps
+readr
+readxl
+survival
+tibble

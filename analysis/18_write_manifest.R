@@ -75,7 +75,9 @@ files <- c(files, list.files("paper", pattern = "\\.(tex|bib|csv|pdf|svg)$", ful
 files <- c(files, "environment/limitations_sensitivity_sessionInfo.txt",
            "environment/normalization_correction_sessionInfo.txt", "environment/plate_sensitivity_sessionInfo.txt",
            "rebuild_prediction.ps1", "verify.py", ".github/workflows/verify.yml", ".gitattributes",
-           "CITATION.cff", "LICENSE")
+           "CITATION.cff", "LICENSE",
+           "renv.lock", "requirements-lock.txt", ".github/workflows/r-tests.yml",
+           list.files("environment/r4", recursive = TRUE, full.names = TRUE))
 files <- sort(unique(files[file.exists(files) & !dir.exists(files)]))
 # Command logging continues after manifest generation. It is an execution record,
 # not an immutable result dependency, and is deliberately excluded here.

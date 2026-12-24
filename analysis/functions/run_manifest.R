@@ -4,7 +4,7 @@ RUN_MANIFEST_CONTRACT <- "artifact-bytes-v1"
 artifact_is_text <- function(paths) {
   basename(paths) %in% c(".gitattributes", ".gitignore", "LICENSE") |
     tools::file_ext(paths) %in% c(
-      "R", "bib", "cff", "csv", "log", "md", "ps1", "py", "sty", "svg",
+      "R", "bib", "cff", "csv", "lock", "log", "md", "ps1", "py", "sty", "svg",
       "tex", "tsv", "txt", "yaml", "yml"
     )
 }

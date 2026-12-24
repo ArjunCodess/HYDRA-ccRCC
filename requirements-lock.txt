@@ -1,0 +1,11 @@
+# Third-party Python dependencies, pinned with SHA-256 hashes.
+#   python -m pip install --require-hashes -r requirements-lock.txt
+# verify.py and the analysis code use only the standard library, except
+# analysis/43_review_pdf_audit.py, which needs pypdf. Versions are those of the working
+# installation (Python 3.14.0); hashes are the PyPI wheel and source distribution.
+pypdf==6.10.2 \
+    --hash=sha256:aa53be9826655b51c96741e5d7983ca224d898ac0a77896e64636810517624aa \
+    --hash=sha256:7d09ce108eff6bf67465d461b6ef352dcb8d84f7a91befc02f904455c6eea11d
+typing_extensions==4.15.0 ; python_version < "3.11" \
+    --hash=sha256:f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548 \
+    --hash=sha256:0cea48d173cc12fa28ecabc3b837ea3cf6f38c6d1136f85cbaaf598984861466

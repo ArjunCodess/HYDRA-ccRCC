@@ -5,6 +5,7 @@ LICENSE text eol=lf
 *.bib text eol=lf
 *.cff text eol=lf
 *.csv text eol=lf
+*.lock text eol=lf
 *.log text eol=lf
 *.md text eol=lf
 *.ps1 text eol=lf
