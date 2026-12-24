@@ -1,9 +1,16 @@
-Main prose sentence count: 227
-Mean words per sentence: 17.5
+Main prose sentence count: 244
+Mean words per sentence: 17.8
 Longest sentence: 53 words
 Sentences above 40 words require manual inspection:
+A TCGA-locked score added +0.0483\ concordance in CPTAC-3 and +0.0142, with an interval including zero, in ICGC RECA-EU, the two external cohorts scored without protocol deviations; in Dartmouth, scored under documented deviations, it added +0.0552\ or +0.0319, with intervals including zero.
+CPTAC-3 clear cell RCC (GDC project CPTAC-3; PDC studies PDC000127 and PDC000411) had not been used or inspected when the score was frozen, although its death count, but no survival time, was seen in public metadata while scouting; 171\ of its 219\ cases had primary-tumor RNA-seq, complete covariates and positive follow-up (30\ deaths).
 Six gates define the shortlist: TCGA differential expression (FDR <0.05, |FC|) ; replication in direction in both GEO cohorts with nominal support in one ; Cox association adjusted for age, sex, stage and grade ; direction kept when stage or grade is dropped; and two stricter effect-size and FDR gates.
 A rule fixed before any Round 3 survival evaluation used three evidence lines that never touch survival: the GEO sample record, the raw Agilent channel files, and genome-wide associations of expression with grade and T category compared with E-MTAB-1980 and TCGA-KIRC.
+Table~ summarizes which findings hold and what qualifies each of them.
+final_table_scorecard.tex
+
+
+The funnel contracts from 8,534\ mapped TCGA discovery genes to 3,323\ expression-reproducible genes, 1,186\ adjusted survival associations, 1,117\ passing covariate sensitivity, 538\ strict candidates and 23\ priority associations (Figure~).
 Decision curves at illustrative thresholds showed small net-benefit differences, mostly where nearly every patient is flagged (Supplementary Section~).
 
 

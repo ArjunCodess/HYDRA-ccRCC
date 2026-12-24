@@ -195,8 +195,15 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | `benchmark workers 2 and 3 intentionally stopped after C-drive paging pressure; completed folds retained` | -1 |
 | `benchmark workers intentionally stopped to repartition four workers; completed folds retained` | -1 |
 | `bibtex.EXE main [bibliography]` | 0 |
+| `bibtex.exe chil_main [bibliography]` | 0 |
+| `bibtex.exe chil_main_camera [bibliography]` | 0 |
 | `bibtex.exe main [bibliography]` | 0 |
+| `bibtex.exe workshop [bibliography]` | 0 |
+| `bibtex.exe workshop_camera [bibliography]` | 0 |
 | `build_paper.ps1` | 0 |
+| `build_paper.ps1 -Target chil,workshop` | 0 |
+| `build_paper.ps1 -Target chil-camera,workshop-camera` | 0 |
+| `build_paper.ps1 -Target main,chil,workshop` | 0 |
 | `build_paper.ps1 [final layout gate]` | 1 |
 | `bundled Python analysis/43_review_pdf_audit.py` | 0 |
 | `bundled-python --version and pypdf version; pdftoppm -v` | 0 |
@@ -209,9 +216,21 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | `pdflatex.EXE -interaction=nonstopmode -halt-on-error main.tex [final pass]` | 0 |
 | `pdflatex.EXE -interaction=nonstopmode -halt-on-error main.tex [first pass]` | 0 |
 | `pdflatex.EXE -interaction=nonstopmode -halt-on-error main.tex [second pass]` | 0 |
+| `pdflatex.exe -interaction=nonstopmode -halt-on-error -jobname=chil_main_camera \def\cameraready{}\input{chil_main.tex} [final pass]` | 0 |
+| `pdflatex.exe -interaction=nonstopmode -halt-on-error -jobname=chil_main_camera \def\cameraready{}\input{chil_main.tex} [first pass]` | 0 |
+| `pdflatex.exe -interaction=nonstopmode -halt-on-error -jobname=chil_main_camera \def\cameraready{}\input{chil_main.tex} [second pass]` | 0 |
+| `pdflatex.exe -interaction=nonstopmode -halt-on-error -jobname=workshop_camera \def\cameraready{}\input{workshop.tex} [final pass]` | 0 |
+| `pdflatex.exe -interaction=nonstopmode -halt-on-error -jobname=workshop_camera \def\cameraready{}\input{workshop.tex} [first pass]` | 0 |
+| `pdflatex.exe -interaction=nonstopmode -halt-on-error -jobname=workshop_camera \def\cameraready{}\input{workshop.tex} [second pass]` | 0 |
+| `pdflatex.exe -interaction=nonstopmode -halt-on-error chil_main.tex [final pass]` | 0 |
+| `pdflatex.exe -interaction=nonstopmode -halt-on-error chil_main.tex [first pass]` | 0 |
+| `pdflatex.exe -interaction=nonstopmode -halt-on-error chil_main.tex [second pass]` | 0 |
 | `pdflatex.exe -interaction=nonstopmode -halt-on-error main.tex [final pass]` | 0, 1 |
 | `pdflatex.exe -interaction=nonstopmode -halt-on-error main.tex [first pass]` | 0 |
 | `pdflatex.exe -interaction=nonstopmode -halt-on-error main.tex [second pass]` | 0 |
+| `pdflatex.exe -interaction=nonstopmode -halt-on-error workshop.tex [final pass]` | 0 |
+| `pdflatex.exe -interaction=nonstopmode -halt-on-error workshop.tex [first pass]` | 0 |
+| `pdflatex.exe -interaction=nonstopmode -halt-on-error workshop.tex [second pass]` | 0 |
 | `pdftoppm -f 1 -l 1 -scale-to 1500 -png paper/main.pdf paper/qa_render/final_inspection` | 0 |
 | `pdftoppm -f 2 -l 2 -scale-to 1450 -png paper/main.pdf paper/qa_render/author_overview_final` | 0 |
 | `pdftoppm -f 2 -l 2 -scale-to 1600 -png paper/main.pdf paper/qa_render/supplied_20261005` | 0 |
@@ -238,6 +257,7 @@ Stage 41 regenerates this table from the execution CSV whenever the claim audit 
 | `python verify.py [Python 3.14.0]` | 0 |
 | `python.EXE analysis/45_evidence_overview.py [overview export]` | 0 |
 | `python.exe analysis/45_evidence_overview.py [overview export]` | 0 |
+| `python.exe analysis/paper_final.py [conference tables]` | 0 |
 | `rebuild_prediction.ps1 -Workers 1 (R_GC_MEM_GROW=0 worker stopped at 35 folds to switch to per-fold processes)` | 1 |
 | `rebuild_prediction.ps1 -Workers 1 (default-GC worker stopped to restart with R_GC_MEM_GROW=0)` | 1 |
 | `rebuild_prediction.ps1 -Workers 1 (intentionally stopped for C-drive storage)` | 1 |
