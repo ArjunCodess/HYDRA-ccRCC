@@ -1,0 +1,61 @@
+\documentclass{article}
+\input{conf_preamble.tex}
+\title{Unstable Genes, Diffuse Signal: A Selection-Aware Audit of a Transcriptomic Prognostic Recipe}
+\ifblind\author{}\else\author{Arjun Vijay Prakash}\fi
+\hypersetup{pdftitle={Unstable genes, diffuse signal}}
+\begin{document}
+\maketitle
+\fitfloats
+
+\begin{abstract}
+We audit a common recipe for prognostic signatures in clear cell renal cell carcinoma: tumor--normal differential expression followed by survival screening. \RfourRefitDraws\ full-pipeline refits picked \RfourStabDistinct\ different genes as the single selected gene (\RfourStabEverGenes\ genes were ever shortlisted; mean shortlist Jaccard \RfourStabJaccard). Random same-size panels nearly match the multigene model (\RfourPanelCMean\ against \RfourPanelCObs\ concordance gain). Expression still adds signal within the discovery cohort, but one selected gene adds no resolved gain and the refitted multigene gain does not survive Holm adjustment. A locked score is inconclusive in two external cohorts scored without protocol deviations (\RthreeCptacDelta\ and \RfourRecaDelta) and in Dartmouth, scored with deviations (\RthreeDartDOneDelta\ or \RthreeDartDTwoDelta, intervals including zero). We suggest these checks as routine evidence for signature studies. Research use only.
+\end{abstract}
+
+\section{Introduction}
+Tumor--normal differential expression is a common first filter for prognostic markers. A gene can pass it, and a survival screen, without being reproducible or better than a random alternative. We audit one such procedure, called \sysname\ here: gates of expression replication, adjusted Cox models and effect-size thresholds. Random signatures are often associated with outcome in breast cancer \cite{venet_random_2011}, and selection must sit inside resampling when performance is estimated \cite{simon_pitfalls_2003}. The methods here are established, and no methodological novelty is claimed. We contribute (1) selection instability as an evidence standard, (2) a random-panel null, (3) a bounded statement of where expression adds, (4) an outcome-free data-orientation check and (5) a reusable audit protocol.
+
+\section{Data and design}\label{sec:design}
+TCGA-KIRC provides \NestedPatients\ complete cases with \NestedEvents\ deaths; two array cohorts replicate expression only. Gates reduce \MappedDeg\ differential genes to \ReproDeg\ replicated, then \HighGenes\ priority genes. The clinical model uses age, sex, stage and grade. We compare one selected gene, and ridge regression on all replicated genes \cite{verweij_penalized_cox_1994}, against it in ten repeats of five folds, and refit the whole pipeline on \RfourRefitDraws\ patient bootstraps with optimism correction \cite{harrell_multivariable_1996}. \RfourPanelDraws\ random panels per fold test specificity \cite{venet_random_2011}. A score frozen before external outcomes were joined was evaluated in CPTAC-3, not previously inspected, and ICGC RECA-EU \cite{scelo_recaeu_2014}, found by a later search and scored once under a frozen contract. E-MTAB-1980 and GSE29609 had been inspected earlier. Analyses accrued after earlier results were known, so all are exploratory.
+
+\section{Results}\label{sec:multiplicity}
+\input{final_table_scorecard.tex}
+\paragraph{Selection is unstable.} The replicated gene set is stable across refits (Jaccard \RfourStabDegJaccard), but the genes passing every gate are not (\RfourStabJaccard). The most frequent top gene, \RfourStabTopGene, was chosen in only \RfourStabTopShare\ of draws. These are bootstrap diagnostics without error guarantees (Figure~\ref{fig:r4-selection}).
+\begin{figure}[tbp]
+\centering\includegraphics[width=0.82\linewidth]{\namedfigdir r4_refit_selection.png}
+\caption{Share of \RfourRefitDraws\ full-pipeline refits in which a gene was chosen (left) or passed every gate (right).}
+\label{fig:r4-selection}
+\end{figure}
+
+\paragraph{The signal is diffuse.} Ridge improves concordance within fitted folds (\RfourWithinRidge, \RfourWithinRidgeLow\ to \RfourWithinRidgeHigh). Random same-size panels gained almost as much (pooled \RfourPanelCMean\ against \RfourPanelCObs; \RfourPanelShare\ did at least as well), so the filter should not be credited with most of the gain. No random panel matched the replicated panel within folds or on Brier score, but the margins are small and do not survive Holm adjustment ($p=\RfourHolmPanelSecondary$). The fixed-fit pooled gain survives Holm adjustment ($p=\RfourHolmBenchRidge$). The refitted gain does not ($p=\RfourHolmRefitRidge$), and its out-of-bag range includes zero. One selected gene adds no resolved gain under any estimator and fails our pre-set criterion.
+
+\paragraph{Where expression adds.} A separate \RtwoRefitGenes-most-variable-gene ridge model adds \RthreeExprStage\ over stage and \RthreeExprStageGrade\ over stage plus grade (unadjusted intervals above zero, no adjusted test). Over the full clinical model the gain, \RthreeExprClinical, has an interval including zero.
+
+\paragraph{Pooled changes hide reorderings (descriptive).} Ridge consistently corrected \RfourPairRidgeGoodShare\ of \RfourPairTotal\ patient pairs and consistently harmed \RfourPairRidgeBadShare; the one-gene model managed \RfourPairHydraGoodShare\ and \RfourPairHydraBadShare.
+
+\paragraph{External tests do not establish transport.} CPTAC-3 gave \RthreeCptacDelta\ (\RthreeCptacDeltaLow\ to \RthreeCptacDeltaHigh, \RthreeCptacDeaths\ deaths), which does not survive Holm adjustment ($p=\RfourHolmCptac$). RECA-EU gave \RfourRecaDelta\ (\RfourRecaDeltaLow\ to \RfourRecaDeltaHigh, \RfourRecaDeaths\ deaths), including zero. The only one of \RfourHolmExternalCells\ external cells that survives Holm is negative: GSE29609 as deposited, where the score was worse than the clinical model ($p=\RfourHolmGse$), with its orientation disputed.
+
+\paragraph{Check orientation before outcomes.}\label{sec:orientation} In GSE29609, genome-wide expression--grade associations correlate at \RthreeOrientGradeEm\ with E-MTAB-1980 and \RthreeOrientGradeTcga\ with TCGA-KIRC, while the two references agree at \RthreeOrientControlGrade. A sign reversal is the likely explanation and moves direction agreement from \RthreeGseDepSame\ to \RthreeGseCorSame\ of \RthreeGseMappedAll\ genes. It is inferred: the public record states the opposite, and we treat the cohort as uninformative.
+
+\input{r4_transfer_figure.tex}
+
+\section{What this means for signature studies}
+Report gene-selection frequency under full-pipeline resampling. Report a same-size random or matched null. State the clinical comparator and compare within fitted folds. Freeze the model before opening external data, and report event counts. Run an outcome-free orientation check on each external matrix. These are recommendations from one disease and one recipe, not findings about other published signatures.
+
+\paragraph{Limitations.} One disease and one recipe; earlier results informed later analyses; few external deaths; refit intervals can undercover; retrospective within-family multiplicity adjustment; no tumor size or necrosis; underpredicted risk in the highest clinical-risk third. Fairness was not assessed. Clinical utility was not evaluated.
+
+\paragraph{Data, code, ethics and AI use.} Public de-identified data; no new ethics approval is claimed, and local requirements need author review. \codestatement Large-language-model assistants (OpenAI Codex, Anthropic Claude models and other LLM agents) assisted, under the authors' direction, with code, analysis scaffolding, drafting and review. Results are generated by scripts from saved tables; the claim audit does not replace manual review. The authors take responsibility for the content.
+
+\clearpage
+\bibliographystyle{plainnat}
+{\small\bibliography{references}}
+
+\clearpage
+\appendix
+\section*{Appendix}
+The tables below support the four-page text. Full definitions and diagnostics are in the supplementary material.
+\paperinput{r4_table_estimands.tex}
+\input{r4_table_specificity.tex}
+\paperinput{r3_table_baselines.tex}
+\input{r3_table_orientation.tex}
+
+\end{document}
