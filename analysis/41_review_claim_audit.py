@@ -36,7 +36,7 @@ cited = {key.strip() for group in re.findall(r"\\cite\w*\{([^}]+)\}", all_text) 
 assert cited <= keys, f"Undefined citation keys: {cited - keys}"
 macros = {}
 for name in ("results_macros.tex", "review_macros.tex", "limitations_macros.tex", "plate_macros.tex",
-             "r2_macros.tex", "r3_macros.tex"):
+             "r2_macros.tex", "r3_macros.tex", "r4_macros.tex"):
     source = (root / "paper" / name).read_text(encoding="utf-8")
     for key, value in re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", source):
         assert key not in macros, f"Duplicate generated macro: {key}"
@@ -60,16 +60,19 @@ assert macros["RthreeGseDepSame"] == macros["GseSame"] and macros["RthreeGseMapp
 # stage 48 supplies replacements and the caption identifies their scope.
 for key in macros:
     all_text = re.sub(r"\\" + key + r"\b", lambda _: macros[key], all_text)
-assert not re.search(r"\\(?:Review\w+|Limit\w+|Rtwo\w+|Rthree\w+|MappedDeg|ReproDeg|MainSurvival|SensitivityPass|StrictGenes|HighGenes)\b", all_text)
+assert not re.search(r"\\(?:Review\w+|Limit\w+|Rtwo\w+|Rthree\w+|Rfour\w+|MappedDeg|ReproDeg|MainSurvival|SensitivityPass|StrictGenes|HighGenes)\b", all_text)
 for target in re.findall(r"\\(?:input|includegraphics)(?:\[[^]]*\])?\{([^}]+)\}", main + supplement):
     # LaTeX's \input adds .tex to an extensionless name, as in \input{r2_curve_figure}.
     candidates = [root / "paper" / target]
     if not Path(target).suffix:
         candidates.append(root / "paper" / f"{target}.tex")
     assert any(path.is_file() for path in candidates), f"Missing LaTeX dependency: {target}"
-# Figure 1 is the author overview; Figure 2 is the generated transfer forest plot (a LaTeX picture).
-assert main.count(r"\includegraphics") == 1, "The main manuscript must contain exactly one image file."
-assert main.count(r"\input{r3_transfer_figure.tex}") == 1, "The main manuscript must include the transfer figure."
+# Figure 1 is the author overview; a generated LaTeX picture shows the external transfer; the only
+# other image is the Round 4 pair-recurrence figure.
+assert re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", main) == [
+    "figures/hydra_evidence_overview.pdf", "../results/figures/r4_reordering_stability.png"
+], "The main manuscript must contain the overview and the reordering figure only."
+assert main.count(r"\input{r4_transfer_figure.tex}") == 1, "The main manuscript must include the transfer figure."
 assert re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", main)[0] == "figures/hydra_evidence_overview.pdf"
 assert main.index("figures/hydra_evidence_overview.pdf") < main.index(r"\section{Introduction}")
 readme = (root / "README.md").read_text(encoding="utf-8")
@@ -87,6 +90,8 @@ for claim in claims:
         audit_check = "paired audit checks in verify.py"
     elif claim["claim_id"] in {"N1", "N2", "N3"}:
         audit_check = "Round 2 wording checks in r2_paper.py and test_r2_paper.py"
+    elif claim["claim_id"].startswith("W"):
+        audit_check = "Round 4 require() checks in paper_round4.py and test_paper_round4.py"
     elif claim["claim_id"].startswith("S"):
         audit_check = "Round 3 require() checks in paper_round3.py and test_paper_round3.py"
     else:

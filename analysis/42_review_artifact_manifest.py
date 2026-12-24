@@ -15,12 +15,12 @@ DOC = ROOT / "docs/REVIEW_ARTIFACT_SOURCES.md"
 PREFIXES = {"T": "results/tables", "F": "results/figures", "P": "paper"}
 VERIFICATION_DATE = datetime.now(timezone.utc).date().isoformat()
 # Keep this allowlist in sync with .gitattributes and run_manifest.R.
-TEXT_SUFFIXES = {".R", ".bib", ".cff", ".csv", ".log", ".md", ".ps1", ".py", ".sty",
+TEXT_SUFFIXES = {".R", ".bib", ".cff", ".csv", ".lock", ".log", ".md", ".ps1", ".py", ".sty",
                  ".svg", ".tex", ".tsv", ".txt", ".yaml", ".yml"}
 HASH_CONTRACT = "artifact-bytes-v1"
 
 
-def expand_braces(value):
+def expand_braces(value: str) -> list[str]:
     match = re.search(r"\{([^{}]+)\}", value)
     if not match:
         return [value]
@@ -28,7 +28,7 @@ def expand_braces(value):
             for item in expand_braces(value[:match.start()] + option + value[match.end():])]
 
 
-def sha256(path):
+def sha256(path: str | Path) -> str:
     path = ROOT / path
     if not path.is_file():
         return ""
@@ -88,6 +88,18 @@ for name in ("review_artifact_sources.csv", "review_artifact_coverage.txt"):
     producers[f"results/tables/{name}"] = ["analysis/42_review_artifact_manifest.py"]
 descriptions["analysis/42_review_artifact_manifest.py"] = "Verified source map, artifact inventory, command log, input and version manifests."
 
+# Round 4 outputs are mapped by name: results/*/r4_<id>_* comes from analysis/r4/<id>/run.R. The
+# accession search is a separate network step. A package without run.R stays unmapped and fails below.
+for directory in ("results/tables", "results/figures"):
+    for path in (ROOT / directory).glob("r4_*_*"):
+        package = path.name.split("_")[1]
+        script = f"analysis/r4/{package}/run.R"
+        if path.name == "r4_external_search_log.csv":
+            script = "analysis/r4/external/search.py"
+        if (ROOT / script).is_file():
+            producers.setdefault(path.relative_to(ROOT).as_posix(), []).append(script)
+            descriptions[script] = f"Round 4 {package} package; see docs/R4_{package.upper()}.md."
+
 # Every maintained results table/figure must have a producer. Archives are
 # historical and deliberately excluded; manuscript source/claim files are inputs.
 maintained = {path.relative_to(ROOT).as_posix()
@@ -102,6 +114,8 @@ maintained |= {"paper/figures/hydra_evidence_overview.pdf", "paper/main.pdf", "p
                "paper/r2_curve_figure.tex", "paper/r2_macros.tex", "paper/r2_results.tex",
                "paper/r3_macros.tex", "paper/r3_results.tex", "paper/r3_transfer_figure.tex",
                "paper/r3_table_estimands.tex", "paper/r3_table_baselines.tex", "paper/r3_table_orientation.tex",
+               "paper/r4_macros.tex", "paper/r4_results.tex", "paper/r4_transfer_figure.tex",
+               "paper/r4_table_estimands.tex", "paper/r4_table_specificity.tex",
                "results/tables/review_artifact_sources.csv", "results/tables/review_artifact_coverage.txt"}
 missing = sorted(maintained - set(producers))
 assert not missing, "Maintained artifacts lack a producer in the verified map: " + "; ".join(missing)
