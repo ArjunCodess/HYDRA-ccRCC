@@ -633,7 +633,7 @@ def cell_delta(name):
 
 FIG_ROWS = [
     ("CPTAC-3, H0 (not previously inspected)", cell_delta("CPTAC-3|as_deposited|H0"), "untouched"),
-    ("RECA-EU (added in Round 4)", (num(reca_row["estimate"]), num(reca_row["lower"]), num(reca_row["upper"]),
+    ("RECA-EU (found by a later search)", (num(reca_row["estimate"]), num(reca_row["lower"]), num(reca_row["upper"]),
                                     reca_row["n"], reca_row["deaths"]), "reca"),
     ("Dartmouth, D1 (T omitted)", cell_delta("Dartmouth|as_deposited|H0|D1"), "deviation"),
     ("Dartmouth, D2 (stage for T)", cell_delta("Dartmouth|as_deposited|H0|D2"), "deviation"),

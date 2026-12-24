@@ -1,6 +1,7 @@
 """Check that the compiled review manuscript contains the traced results."""
 import csv
 import io
+import logging
 import re
 import sys
 from pathlib import Path
@@ -99,3 +100,66 @@ compact = re.sub(r"\s+", "", table_pages)
 assert genes and all(gene in compact for gene in genes), "Priority table is incomplete"
 print(f"PASS: {len(pages)} PDF pages; current estimates, figures, paired audits, Round 2, Round 3 and Round 4 results, "
       f"AI disclosure, and all {len(genes)} priority genes present.")
+
+# Conference versions: page budget, double-blind scan and the same current values.
+IDENTIFIERS = (r"prakash", r"arjun", r"vijay", r"github", r"hydra-ccrcc",
+               r"[\w.+-]+@[\w-]+\.\w+", r"https?://", r"www\.", r"[A-Z]:[\\/]Users",
+               # The procedure name and repository files would lead a reader to the public repository.
+               r"hydra", r"\bdocs/", r"\banalysis/", r"\bresults/(tables|figures|archive)", r"\bpaper/",
+               r"environment/r4", r"\w\.(py|ps1|md|csv)\b", r"run_pipeline", r"claim_evidence")
+RAW_IDENTIFIERS = (rb"prakash", rb"arjun", rb"github", rb"hydra", rb"[A-Z]:[\\/]+Users")
+
+
+def object_bytes(document):
+    """Every object dictionary and decoded stream, to catch paths or names outside the page text."""
+    from pypdf.generic import StreamObject
+    logging.getLogger("pypdf").setLevel(logging.ERROR)  # unused object numbers are expected
+    chunks = []
+    for index in range(1, document.trailer["/Size"]):
+        try:
+            item = document.get_object(index)
+        except Exception:  # unused object numbers
+            continue
+        if item is None:
+            continue
+        chunks.append(repr(item).encode("utf-8", "ignore"))
+        if isinstance(item, StreamObject) and item.get("/Subtype") != "/Image":
+            chunks.append(item.get_data())
+    return b"\n".join(chunks)
+
+
+def compiled(name):
+    document = PdfReader(root / "paper" / name)
+    texts = [(page.extract_text() or "").replace("\u2212", "-").translate(cork_ligatures) for page in document.pages]
+    return document, texts
+
+
+for name, body_limit, body_floor in (("chil_main.pdf", 10, 8), ("workshop.pdf", 4, 1)):
+    document, texts = compiled(name)
+    reference_page = next(i for i, page in enumerate(texts) if re.search(r"(^|\n)\s*References\s*\n", page))
+    # Workshop references start on a fresh page; the CHIL text can end on the page where they start.
+    body_pages = reference_page if name == "workshop.pdf" else reference_page + 1
+    assert body_floor <= body_pages <= body_limit, f"{name}: {body_pages} main-text pages"
+    joined = "\n".join(texts)
+    metadata = " ".join(str(value) for value in (document.metadata or {}).values())
+    assert "/Metadata" not in document.trailer["/Root"], f"{name} carries an XMP packet"
+    assert not (document.metadata or {}).get("/Author"), f"{name} has an author in its metadata"
+    links = [str(annotation.get_object().get("/A", {}).get("/URI", "")) for page in document.pages
+             for annotation in (page.get("/Annots") or [])]
+    assert not any(links), f"{name} contains web links"
+    for pattern in IDENTIFIERS:
+        found = re.search(pattern, joined + " " + metadata, re.I)
+        assert not found, f"{name} is not blind: {found.group(0)!r}"
+    raw = object_bytes(document)
+    for pattern in RAW_IDENTIFIERS:
+        found = re.search(pattern, raw, re.I)
+        assert not found, f"{name} is not blind inside a PDF object: {found.group(0)!r}"
+    assert b"/PTEX." not in raw, f"{name} embeds source file paths"
+    compact_text = re.sub(r"\s+", "", joined)
+    assert "Anonymous" in joined and "??" not in joined
+    for key in ("StabDistinct", "StabJaccard", "PanelCMean", "PanelCObs", "RecaDelta", "HolmCptac",
+                "HolmRefitRidge", "WithinRidge"):
+        assert r4_macros[key].strip("$").replace("\\%", "%") in compact_text, f"{name} lacks {key}"
+    for phrase in ("includingzero", "Holm", "criterion", "inferred", "OpenAICodex", "anonymisedcopyisnotyetavailable"):
+        assert phrase in compact_text, f"{name} lacks: {phrase}"
+    print(f"PASS: {name}: {body_pages} main-text pages, {len(texts)} in total; blind scan clean.")

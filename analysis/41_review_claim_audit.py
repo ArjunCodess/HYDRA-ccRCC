@@ -36,7 +36,7 @@ cited = {key.strip() for group in re.findall(r"\\cite\w*\{([^}]+)\}", all_text) 
 assert cited <= keys, f"Undefined citation keys: {cited - keys}"
 macros = {}
 for name in ("results_macros.tex", "review_macros.tex", "limitations_macros.tex", "plate_macros.tex",
-             "r2_macros.tex", "r3_macros.tex", "r4_macros.tex"):
+             "r2_macros.tex", "r3_macros.tex", "r4_macros.tex", "final_macros.tex"):
     source = (root / "paper" / name).read_text(encoding="utf-8")
     for key, value in re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", source):
         assert key not in macros, f"Duplicate generated macro: {key}"
@@ -60,8 +60,15 @@ assert macros["RthreeGseDepSame"] == macros["GseSame"] and macros["RthreeGseMapp
 # stage 48 supplies replacements and the caption identifies their scope.
 for key in macros:
     all_text = re.sub(r"\\" + key + r"\b", lambda _: macros[key], all_text)
-assert not re.search(r"\\(?:Review\w+|Limit\w+|Rtwo\w+|Rthree\w+|Rfour\w+|MappedDeg|ReproDeg|MainSurvival|SensitivityPass|StrictGenes|HighGenes)\b", all_text)
-for target in re.findall(r"\\(?:input|includegraphics)(?:\[[^]]*\])?\{([^}]+)\}", main + supplement):
+assert not re.search(r"\\(?:Review\w+|Limit\w+|Rtwo\w+|Rthree\w+|Rfour\w+|Final\w+|MappedDeg|ReproDeg|MainSurvival|SensitivityPass|StrictGenes|HighGenes)\b", all_text)
+def latex_targets(source):
+    """Files a source inputs or includes, in the default (not blinded) build."""
+    source = source.replace("\\namedfigdir ", "../results/figures/")
+    found = re.findall(r"\\(?:input|paperinput|includegraphics)(?:\[[^]]*\])?\{([^}]+)\}", source)
+    return [target for target in found if "#" not in target]  # macro definitions, not files
+
+
+for target in latex_targets(main + supplement):
     # LaTeX's \input adds .tex to an extensionless name, as in \input{r2_curve_figure}.
     candidates = [root / "paper" / target]
     if not Path(target).suffix:
@@ -81,6 +88,25 @@ assert "primary question" in main and "Three secondary questions" in main
 assert "validated panel" in main and "Clinical utility is not evaluated" in main
 assert "no funding and no conflicts" in main
 
+# Conference versions: same citation keys, macros and dependencies, and every limiting result stated.
+paired = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}",
+                         (root / "paper/paired_macros.tex").read_text(encoding="utf-8")))
+for name in ("chil_main.tex", "workshop.tex"):
+    source = (root / "paper" / name).read_text(encoding="utf-8")
+    used = {key.strip() for group in re.findall(r"\\cite\w*\{([^}]+)\}", source) for key in group.split(",")}
+    assert used <= keys, f"Undefined citation keys in {name}: {used - keys}"
+    cited |= used
+    for target in latex_targets(source):
+        path = root / "paper" / target
+        assert path.is_file() or (not Path(target).suffix and path.with_suffix(".tex").is_file()), \
+            f"Missing LaTeX dependency in {name}: {target}"
+    for key, value in {**macros, **paired}.items():
+        source = re.sub(r"\\" + key + r"\b", lambda _: value, source)
+    assert not re.search(r"\\(?:Rtwo|Rthree|Rfour|Final|Review|Limit|Audit)\w+", source), f"Unexpanded macro in {name}"
+    for phrase in ("including zero", "Holm", "criterion", "inferred", "previously inspected|been inspected",
+                   "research use only|Research use only", "random", "Clinical utility|clinical use"):
+        assert re.search(phrase, source), f"{name} lacks a required limiting statement: {phrase}"
+
 rows = []
 with (root / "paper/claim_evidence.csv").open(encoding="utf-8", newline="") as stream:
     claims = list(csv.DictReader(stream))
@@ -90,6 +116,8 @@ for claim in claims:
         audit_check = "paired audit checks in verify.py"
     elif claim["claim_id"] in {"N1", "N2", "N3"}:
         audit_check = "Round 2 wording checks in r2_paper.py and test_r2_paper.py"
+    elif claim["claim_id"].startswith("K"):
+        audit_check = "require() checks in paper_final.py and test_paper_final.py"
     elif claim["claim_id"].startswith("W"):
         audit_check = "Round 4 require() checks in paper_round4.py and test_paper_round4.py"
     elif claim["claim_id"].startswith("S"):

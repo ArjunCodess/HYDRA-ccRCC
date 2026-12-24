@@ -126,8 +126,8 @@ class R2PaperTest(unittest.TestCase):
         self.assertTrue(used, "The paper quotes no Round 2 values")
         self.assertLessEqual(used, set(macros()))
         self.assertIn(r"\input{r2_macros.tex}", text)
-        self.assertIn(r"\input{r2_results.tex}", text)
-        self.assertIn(r"\input{r2_curve_figure}", text)
+        self.assertIn(r"\paperinput{r2_results.tex}", text)
+        self.assertIn(r"\paperinput{r2_curve_figure.tex}", text)
         self.assertIn(r"\ref{fig:r2-decision-curve}", text)
 
     def test_tiny_nonzero_values_keep_their_sign_without_printing_a_signed_zero(self):
