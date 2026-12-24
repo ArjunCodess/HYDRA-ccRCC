@@ -79,6 +79,14 @@ PMID "none" means PubMed has no record for the DOI. The entry was then verified 
 
 Already present for the requested topics: TCGA KIRC (`tcga_kirc_2013`), decision curve analysis (`vickers_dca_2006`, `vickers_dca_extensions_2008`), .632+ (`efron_tibshirani_632_1997`), glmnet Cox (`simon_glmnet_cox_2011`) and Graf 1999 Brier weights (`graf_brier_1999`, plus `gerds_brier_2006`).
 
+## Round 4 additions (checked 2026-12-24)
+
+| Key | Verified? | Source / identifier | Notes |
+|---|---|---|---|
+| `liu_tcga_cdr_2018` | Yes | Crossref DOI 10.1016/j.cell.2018.02.052. Cell 173(2):400-416.e11. PMID not checked. | TCGA Clinical Data Resource (DSS, PFI). The first 8 authors are listed, then `and others`. |
+| `scelo_recaeu_2014` | Yes | Crossref DOI 10.1038/ncomms6135. Nat Commun 5:5135. PMID not checked. | Published description of the RECA-EU (CAGEKID) cohort. The first 8 authors are listed, then `and others`. |
+| `venet_random_2011` | Yes | Crossref DOI 10.1371/journal.pcbi.1002240. PLoS Comput Biol 7(10):e1002240. PMID not checked. | Random-signature comparisons. |
+
 ## Not added, because I could not verify a usable record
 
 No requested item was left out because it was unverifiable. No separate Efron-1983 or Harrell-textbook-chapter entries were created.

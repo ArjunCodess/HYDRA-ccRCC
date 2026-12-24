@@ -34,7 +34,7 @@ Candidate Cox models were refit on matched complete cases with published TCGA co
 TRACERx Renal provided primary-region expression and linked survival data from a pinned public repository \cite{fernandez_sanroman_tracerx_2025}. One thousand repeats selected one region per patient. A fixed event-stratified 39-patient subset isolated region-choice variation; a separate scenario resampled which 39 patients entered each repeat. CheckMate 025 supplementary RNA data supported post hoc continuous-expression-by-treatment Cox interactions for overall and progression-free survival, with FDR correction within endpoint and model \cite{braun_checkmate_2020}.
 
 \subsection{Round 3 analyses}\label{sec:r3-methods}
-The three Round 3 analyses were specified after the Round 1 and Round 2 results were known; each specification was fixed before its own comparative results were read. They add no selection gate and change no earlier result. Package notes in \path{docs/R3_FULL_REFIT.md}, \path{docs/R3_BASELINES.md} and \path{docs/R3_EXTERNAL.md} record the specifications, amendments, run histories and hashes.
+The three Round 3 analyses were specified after the Round 1 and Round 2 results were known; each specification was fixed before its own comparative results were read. They add no selection gate and change no earlier result. The refit was later extended to \RfourRefitDraws\ draws (Section~\ref{sec:r4}). Package notes in \path{docs/R3_FULL_REFIT.md}, \path{docs/R3_BASELINES.md} and \path{docs/R3_EXTERNAL.md} record the specifications, amendments, run histories and hashes.
 
 \paragraph{Selection-aware refit.} Each training set is the full cohort (the apparent fit) or one of \RthreeRefitDraws\ patient bootstraps of the \NestedPatients\ complete-case patients. On each, the code repeats every data-dependent step of the stage-31 benchmark using training rows only: the count filter, the DESeq2 tumor-versus-normal fit with default outlier replacement, frozen-reference normalization of non-training tumors, the reproducible-gene filter against the fixed GEO tables, the survival gates and evidence score, the HYDRA predictor, the ridge arm (\texttt{glmnet}, $\alpha=0$, unpenalized clinical terms, $\lambda_{\min}$ of five-fold inner deviance with copies of a patient kept in one inner fold) and the clinical Cox model. The GEO limma tables are fixed because they contain no TCGA patients, and the 72 normals form a reference panel that is not resampled with patients. With the stage-31 folds the code reproduced the stored stage-31 predictions exactly. Each fitted pipeline scores its own bootstrap rows, the original patients and its out-of-bag patients. Estimators are the apparent difference; Harrell's optimism correction (pre-specified primary), which subtracts the mean of bootstrap-minus-original differences \cite{harrell_multivariable_1996}; .632 and .632+ \cite{efron_tibshirani_632_1997}; and the mean out-of-bag difference. The location-shifted interval takes the 2.5th and 97.5th percentiles of the bootstrap-sample differences and shifts them by the optimism. It covers variability from rerunning selection and tuning, but not uncertainty in the optimism itself, so it can undercover; a two-stage bootstrap would need about 3,600 pipeline fits. Survival gates evaluated on repeated rows select more freely than on distinct patients. Seed \RthreeRefitSeed. Two independent full runs produced byte-identical tables. One amendment, made before any comparative metric was read, treated an intermittent DESeq2 runtime error as a fault to retry rather than a reason to switch outlier replacement.
 
@@ -102,7 +102,7 @@ The matched-list funnel criterion \FunnelPassed. In GSE29609 with the values as 
 
 \subsection{Round 3: selection-aware refit and baselines}\label{sec:r3-results}
 \input{r3_results.tex}
-Table~\ref{tab:refit-r3} gives every refit estimator for both metrics. Each draw trained on \RthreeRefitTrainMin\ to \RthreeRefitTrainMax\ distinct patients and found \RthreeRefitDegMin\ to \RthreeRefitDegMax\ reproducible genes; \RthreeRefitPassMin\ to \RthreeRefitPassMax\ genes passed every HYDRA gate, against \RthreeRefitFullPass\ in the full-cohort fit. The optimism of the HYDRA concordance difference was \RthreeRefitHydraOptimism\ (Monte Carlo SE \RthreeRefitHydraOptimismSe) and of the ridge difference \RthreeRefitRidgeOptimism. Harrell's estimator scores each bootstrap model on the original cohort, about two thirds of which it trained on, and it is the most favorable of the three estimators for HYDRA. Table~\ref{tab:baselines-stored} shows the stored benchmark arms against each baseline, and Table~\ref{tab:availability} the fields that published scores need.
+The selection-aware refit of Round 3 used \RfourRefitOldDraws\ draws; Section~\ref{sec:r4} reports its extension to \RfourRefitDraws\ draws, which supersedes those values (Table~\ref{tab:refit-r4}). Table~\ref{tab:baselines-stored} shows the stored benchmark arms against each baseline, and Table~\ref{tab:availability} the fields that published scores need.
 
 \subsection{Round 3: external cohorts and GSE29609 orientation}\label{sec:r3-external}
 Table~\ref{tab:external-all} lists all \RthreeExternalCells\ external outcome evaluations, Table~\ref{tab:orientation-evidence} the orientation evidence, Table~\ref{tab:gse-genes} the gene-level GSE29609 estimates in both orientations and Table~\ref{tab:gse-funnel} the matched lists. Harmonization moved the GSE29609 panel features onto the TCGA scale but did not improve concordance over the sign-reversed within-sample ranks, and it left E-MTAB-1980 essentially unchanged (\RthreeEmHOneDelta\ against \RthreeEmHZeroDelta). The orientation conflict could be settled by the data submitters; until then, every GSE29609 statement in this paper is conditional on an inferred orientation.
@@ -128,9 +128,62 @@ Locked score changes concordance by \RtwoTransferGseDelta\ in a GSE29609 ``assay
 TRACERx subsets help explain the GSE29609 reversals & Retained only as a check of region-sampling variation. \\
 HYDRA $\Delta C$ interval \NestedCiLow\ to \NestedCiHigh\ (abstract) beside \BenchHydraCiLow\ to \BenchHydraCiHigh\ (Figure~\ref{fig:funnel}) & Same predictions, two bootstrap seeds; one interval (\RthreeBenchHydraLow\ to \RthreeBenchHydraHigh) is now reported. \\
 Both external survival cohorts were previously inspected, so no untouched evaluation exists & CPTAC-3 was evaluated as an untouched cohort (\RthreeCptacDeaths\ deaths). \\
+\RfourRefitOldDraws-draw refit: HYDRA \RthreeRefitHydraHarrell\ [\RthreeRefitHydraHarrellLow, \RthreeRefitHydraHarrellHigh], ridge \RthreeRefitRidgeHarrell\ [\RthreeRefitRidgeHarrellLow, \RthreeRefitRidgeHarrellHigh] (Harrell-corrected $C$) & Superseded by \RfourRefitDraws\ draws: \RfourRefitHydraHarrell\ [\RfourRefitHydraHarrellLow, \RfourRefitHydraHarrellHigh] and \RfourRefitRidgeHarrell\ [\RfourRefitRidgeHarrellLow, \RfourRefitRidgeHarrellHigh]. \\
+CPTAC-3 is the only cohort not previously inspected & RECA-EU was found and scored once afterwards (\RfourRecaDeaths\ deaths). \\
+No random-gene comparison, no all-gene ridge arm, no Uno concordance and no M0-only analysis were run & All four were run in Round 4 (Section~\ref{sec:r4}). \\
+Ridge on the reproducible genes is what gains over the clinical model (read as support for the tumor--normal filter) & Random panels of the same size gain nearly as much. \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Round 4: specificity, stability and inference}\label{sec:r4}
+The Round 4 analyses were specified in \path{docs/R4_SPEC.md}, with dated amendments for open parameters, before their comparative results were computed. All earlier results were already known, so every analysis is exploratory, and the original one-gene criterion and its failure are unchanged.
+
+\paragraph{Refit extension.} The Round 3 pipeline ran unchanged for \RfourRefitDraws\ draws on the original random streams. The first \RfourRefitOldDraws\ draws reproduced Round 3 exactly, \RfourRefitRerun\ sampled draws reproduced on an independent rerun, and draws affected by machine faults were refitted and matched. All draws were valid (Table~\ref{tab:refit-r4}). The optimism of the HYDRA concordance difference was \RfourRefitHydraOptimism\ (Monte Carlo SE \RfourRefitHydraHarrellSe) and of the ridge difference \RfourRefitRidgeOptimism; HYDRA ranked out-of-bag patients better than the clinical model in \RfourRefitHydraOobAbove\ draws. Harrell's estimator scores each bootstrap model on the original cohort, much of which it trained on, and is the most favorable of the estimators for HYDRA. Table~\ref{tab:refit-convergence} shows convergence.
+
+\paragraph{Selection stability.} \RfourStabDistinct\ genes were chosen. After \RfourStabTopGene, the most frequent were \RfourStabNextGenes. The chosen-gene entropy was \RfourStabEntropy\ bits (effective number about \RfourStabEffective\ genes), and two draws chose the same gene with probability \RfourStabSameGene. \RfourStabFallbacks\ draw fell back to the clinical model. Of \RfourStabEverGenes\ genes ever shortlisted, \RfourStabHalfGenes\ appeared in at least half the draws and only \RfourStabHighGene\ (\RfourStabHighShare) in at least 80\%; the full-cohort shortlist has \RfourStabShortFull\ genes. The central 95\% of pairwise Jaccard overlaps was \RfourStabJaccardLow--\RfourStabJaccardHigh\ (median \RfourStabJaccardMedian).
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.92\linewidth]{../results/figures/r4_refit_selection.png}
+\caption{Selection frequency and shortlist inclusion probability over \RfourRefitDraws\ refits. Bootstrap stability diagnostics only; no false-selection error control is claimed.}
+\label{fig:r4-selection}
+\end{figure}
+
+\paragraph{Random panels and null lists.} Panels of the eligible panel's size (training-fold count-QC genes), all-gene ridge and the eligible ridge used the same folds, inner folds and tuning rule. Lists of equal size were drawn from \RfourNullPoolDeg\ reproducible differential genes or \RfourNullPoolFdr\ genes with survival FDR below 0.05. Matched draws use TCGA abundance, variability, absolute survival statistic and exact external mapping pattern; strata are relaxed where sparse. The observed list's genes have a mean absolute correlation of \RfourNullAbsCorObs, so uniform lists are too independent to be a calibrated reference.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.85\linewidth]{../results/figures/r4_nulls_figure_random_panels.png}
+\caption{Cross-validated concordance gain over the clinical model for \RfourPanelDraws\ random panels of the eligible panel's size, with the eligible and all-gene ridge models.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{../results/figures/r4_nulls_figure_association.png}
+\caption{The 22-gene list against \RfourNullLists\ equal-sized lists per pool and scheme.}
+\end{figure}
+
+\paragraph{Censoring-aware metrics.} Censoring was estimated within each evaluation cohort. A horizon is suppressed when censoring survival is below 0.10 or there are fewer than 10 events or controls; this removes 1-year cells for E-MTAB-1980 and CPTAC-3 and every GSE29609 cell. TCGA intervals use paired patient bootstraps on saved predictions. Several external 3-year intervals exclude zero without adjustment, but none survives Holm, and they rest on small numbers of deaths and on the Dartmouth and E-MTAB caveats above.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.9\linewidth]{../results/figures/r4_metrics_calibration_3y.png}
+\caption{Three-year smooth IPCW calibration of the out-of-fold predictions, over supported predicted risks, with observed risk distributions. Bands are pointwise.}
+\end{figure}
+
+\paragraph{M0, DSS and PFI.} Only documented pathologic M0 patients enter the M0 analysis; MX and missing are excluded (Table~\ref{tab:mzero-flow}). DSS and PFI come from the TCGA Clinical Data Resource \cite{liu_tcga_cdr_2018}, joined one-to-one by barcode. DSS is approximated there, and its competing deaths are censored in a cause-specific model. The \RfourDssExcluded\ patients without DSS status all died. \RfourDssN\ patients are eligible for DSS (\RfourDssEvents\ events, \RfourDssCompeting\ competing deaths) and \RfourPfiN\ for PFI (\RfourPfiEvents\ events, \RfourPfiCompeting\ competing deaths). In stage I, the 5-year cumulative incidence of competing death (\RfourStageOneOther) exceeds that of disease death (\RfourStageOneDss). The DSS and PFI ridge refits failed in \RfourDssRidgeFailed\ and \RfourPfiRidgeFailed\ of 50 folds with signs of divergence and are not reported; an attempted repair was withdrawn before any repaired result was aggregated. OS-trained ridge scores exceeded the clinical model for DSS (\RfourDssOsRidge) but not clearly for PFI (\RfourPfiOsRidge, \RfourPfiOsRidgeLow\ to \RfourPfiOsRidgeHigh).
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.8\linewidth]{../results/figures/r4_endpoints_cumulative_incidence.png}
+\caption{Aalen--Johansen cumulative incidence with competing death, for DSS and PFI.}
+\end{figure}
+
+\paragraph{Pair recurrence.} For each comparable pair only draws with both patients out of bag count; at least 30 such draws are required, and all pairs qualify. The permutation reference keeps each draw's numbers of corrections and harms within clinical-margin strata and reassigns them to pairs (\RfourPairPermutations\ permutations). It is descriptive because pairs share patients and draws share training patients (Table~\ref{tab:reorder}). Recurrence under a different gene was \RfourRecurHarmDiff\ for harms (reference \RfourRecurHarmDiffRef) and under the same gene \RfourRecurHarmSame\ (reference \RfourRecurHarmSameRef).
+
+\paragraph{External precision and RECA-EU.} The \RfourCptacBigDraws-draw CPTAC-3 interval for the concordance change is \RfourCptacBigLow\ to \RfourCptacBigHigh\ around \RfourCptacBig, over \RfourCptacPairs\ comparable pairs. The simulation assumes proportional hazards, a Weibull baseline, censoring independent of the scores and the CPTAC-3 score distribution (Table~\ref{tab:power}). It is a design analysis, not a statement about the observed estimate. The accession search logged \RfourSearchRows\ rows, \RfourSearchCarried\ carried from Round 3; ICGC RECA-EU qualified once its open object store was found. Its contract was frozen before outcomes were read. Of \RfourRecaDonors\ donors with tumor RNA-seq, \RfourRecaN\ were scored, with \RfourRecaUniverse\ of \RfourRecaUniverseTotal\ universe genes and \RfourRecaPanel\ of 200 panel genes. A sensitivity analysis using donor-level stage gave \RfourRecaSens\ (\RfourRecaSensLow\ to \RfourRecaSensHigh). RECA-EU expression used a different genome build and pipeline, and its overlap with GSE40435 (both IARC) cannot be checked with open data.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.95\linewidth]{../results/figures/r4_external_simulation.png}
+\caption{Simulated precision of a CPTAC-3-like paired comparison at four cohort sizes.}
+\end{figure}
+
+\input{r4_results.tex}
 
 \subsection{Paired audits of ranking and absolute risk}
 \input{paired_audit.tex}
@@ -245,6 +298,14 @@ python analysis/paper_round3.py
 \end{verbatim}
 }
 Seeds are 2026122201 for the refit draws and the orientation bootstrap, 20260756 for the baseline and benchmark bootstraps, and 2026122102 for the external bootstraps. Claim links are in \path{paper/claim_evidence.csv}.
+
+The Round 4 analyses also refit models and run only on request. Their package notes, \path{docs/R4_REFIT.md}, \path{docs/R4_NULLS.md}, \path{docs/R4_METRICS.md}, \path{docs/R4_ENDPOINTS.md}, \path{docs/R4_REORDERING.md}, \path{docs/R4_EXTERNAL.md} and \path{docs/R4_INFERENCE.md}, give commands, seeds, runtimes and faults. The paper values are written by:
+{\small
+\begin{verbatim}
+python analysis/paper_round4.py
+\end{verbatim}
+}
+To restore the environment, run \path{environment/r4/restore.R} and install the hashed Python requirements in \path{requirements-lock.txt}. The continuous-integration workflow for the synthetic R tests had not been run on a hosted service when this was written.
 
 \clearpage
 \section{Complete priority association table}
