@@ -8,7 +8,16 @@ param(
   [switch]$R2Cached,
   [switch]$R3FullRefit,
   [switch]$R3External,
-  [switch]$R3Baselines
+  [switch]$R3Baselines,
+  [switch]$R4Refit,
+  [switch]$R4Reordering,
+  [switch]$R4Nulls,
+  [switch]$R4Metrics,
+  [switch]$R4Endpoints,
+  [switch]$R4External,
+  [switch]$R4Inference,
+  # Print the step list after all option checks and exit without running anything.
+  [switch]$ListSteps
 )
 
 $ErrorActionPreference = "Stop"
@@ -72,6 +81,13 @@ function Invoke-RStep {
     $r3Env["LC_ALL"] = "C"; $r3Env["OMP_NUM_THREADS"] = "1"; $r3Env["OPENBLAS_NUM_THREADS"] = "1"
   }
   if ($Step -in @("analysis/r3_full_refit.R", "analysis/r3_baselines.R")) {
+    $r3Env["R_NSIZE"] = "5000000"; $r3Env["R_VSIZE"] = "500M"
+  }
+  # Round 4 stages use the same locale and thread settings; the refit and endpoint fits the larger heap.
+  if ($Step -like "analysis/r4/*") {
+    $r3Env["LC_ALL"] = "C"; $r3Env["OMP_NUM_THREADS"] = "1"; $r3Env["OPENBLAS_NUM_THREADS"] = "1"
+  }
+  if ($Step -like "analysis/r4/refit/*" -or $Step -eq "analysis/r4/endpoints/run.R") {
     $r3Env["R_NSIZE"] = "5000000"; $r3Env["R_VSIZE"] = "500M"
   }
   $previousR3Env = @{}
@@ -226,6 +242,35 @@ if ($R3External) {
     "analysis/r3_external_run.R"
   )
 }
+# Round 4 routes are opt-in too. A default run reuses the saved results/tables/r4_*.csv aggregates.
+# The order matters: reordering reads the refit predictions, and inference reads every other package.
+if ($R4Refit) {
+  $steps += @("analysis/r4/refit/test.R", "analysis/r4/refit/run.R")
+}
+if ($R4Reordering) {
+  $steps += @("analysis/r4/reordering/test.R", "analysis/r4/reordering/run.R")
+}
+if ($R4Nulls) {
+  $steps += @("analysis/r4/nulls/test.R", "analysis/r4/nulls/run.R")
+}
+if ($R4Metrics) {
+  $steps += @("analysis/r4/metrics/test.R", "analysis/r4/metrics/run.R")
+}
+if ($R4Endpoints) {
+  $steps += @("analysis/r4/endpoints/test.R", "analysis/r4/endpoints/run.R")
+}
+if ($R4External) {
+  # download_recaeu.py is a network step. search.py is a dated snapshot and is not part of this route.
+  $steps += @(
+    "analysis/r4/external/download_recaeu.py",
+    "analysis/r4/external/test.R",
+    "analysis/r4/external/run.R"
+  )
+}
+if ($R4Inference) {
+  # The test checks the committed tables, so it follows the run that rewrites them.
+  $steps += @("analysis/r4/inference/run.R", "analysis/r4/inference/test.R")
+}
 $steps += $r2CachedSteps
 $steps += @(
   "analysis/48_normalization_report.R",
@@ -242,7 +287,13 @@ $steps += @(
   "analysis/tests/test_limitations_sensitivity.R",
   "analysis/tests/test_plate_sensitivity.R",
   # Formats the saved Round 3 aggregates, and the stage 13, 24 and 46 GSE29609 tables, for the paper.
-  "analysis/paper_round3.py",
+  "analysis/paper_round3.py"
+)
+# Formats the saved Round 4 aggregates for the paper. Skipped if the script is absent.
+if (Test-Path -LiteralPath "analysis/paper_round4.py") {
+  $steps += "analysis/paper_round4.py"
+}
+$steps += @(
   "analysis/39_candidate_ledger.R",
   "analysis/40_review_figures.R",
   "analysis/45_evidence_overview.py",
@@ -257,8 +308,9 @@ $steps += @(
 )
 
 if ($R2Cached) {
-  if ($ForceDownload -or $R2Refit -or $R2Transfer -or $R3FullRefit -or $R3External -or $R3Baselines) {
-    throw "-R2Cached cannot be combined with -ForceDownload, -R2Refit, -R2Transfer, -R3FullRefit, -R3External or -R3Baselines."
+  if ($ForceDownload -or $R2Refit -or $R2Transfer -or $R3FullRefit -or $R3External -or $R3Baselines -or
+      $R4Refit -or $R4Reordering -or $R4Nulls -or $R4Metrics -or $R4Endpoints -or $R4External -or $R4Inference) {
+    throw "-R2Cached cannot be combined with -ForceDownload, -R2Refit, -R2Transfer, -R3FullRefit, -R3External, -R3Baselines, -R4Refit, -R4Reordering, -R4Nulls, -R4Metrics, -R4Endpoints, -R4External or -R4Inference."
   }
   $steps = $r2CachedSteps
 }
@@ -267,11 +319,44 @@ if ($R3External -and -not $R2Transfer -and -not $R2Cached -and -not (Test-Path -
   throw "-R3External needs the locked Round 2 model tmp/r2-transfer/locked_model.rds. Run with -R2Transfer first or in the same command."
 }
 
+# Round 4 preconditions: each input must already exist or be produced earlier in the same command.
+function Assert-R4Input {
+  param([string]$Switch, [string]$Path, [string]$Hint, [bool]$ProducedEarlier)
+  if (-not $ProducedEarlier -and -not (Test-Path -LiteralPath $Path)) {
+    throw "$Switch needs $Path. $Hint"
+  }
+}
+if ($R4Refit) {
+  Assert-R4Input "-R4Refit" "tmp/r3-full-refit/full/draws" "Run with -R3FullRefit first or in the same command." $R3FullRefit
+}
+if ($R4Reordering) {
+  foreach ($need in "tmp/r4/refit/oob_predictions.csv.gz", "tmp/r4/refit/patients.csv.gz") {
+    Assert-R4Input "-R4Reordering" $need "Run with -R4Refit first or in the same command." $R4Refit
+  }
+}
+if ($R4Metrics) {
+  Assert-R4Input "-R4Metrics" "tmp/r3-external/scores/CPTAC_3_as_deposited_H0_scores.csv" "Run with -R3External first or in the same command." $R3External
+}
+if ($R4External) {
+  Assert-R4Input "-R4External" "tmp/r2-transfer/locked_model.rds" "Run with -R2Transfer first or in the same command." $R2Transfer
+  Assert-R4Input "-R4External" "tmp/r3-external/cptac3/counts_unstranded.tsv.gz" "Run with -R3External first or in the same command." $R3External
+}
+if ($R4Inference) {
+  Assert-R4Input "-R4Inference" "tmp/r3-external/scores/CPTAC_3_as_deposited_H0_scores.csv" "Run with -R3External first or in the same command." $R3External
+  Assert-R4Input "-R4Inference" "tmp/r4/endpoints/main/prepared.rds" "Run with -R4Endpoints first or in the same command." $R4Endpoints
+  Assert-R4Input "-R4Inference" "tmp/r4/nulls/panels/allqc_r01_f1.rds" "Run with -R4Nulls first or in the same command." $R4Nulls
+}
+
 if ($StartAt) {
   $startIndex = [Array]::IndexOf($steps, $StartAt)
   if ($startIndex -lt 0) { throw "Unknown resume stage: $StartAt" }
   $steps = $steps[$startIndex..($steps.Count - 1)]
   Write-Host "Resuming at $StartAt; prior-stage outputs must already be validated."
+}
+
+if ($ListSteps) {
+  $steps
+  return
 }
 
 Write-Host "HYDRA-ccRCC reproducible pipeline"
@@ -298,7 +383,12 @@ foreach ($step in $steps) {
   } elseif ($step -eq "analysis/r3_baselines.R") {
     # Any worker count gives identical tables (docs/R3_BASELINES.md).
     Invoke-RStep -RscriptPath $rscript -Step $step -StepArgs @("--workers", "2")
-  } elseif ($step -like "analysis/r3_external_*.py") {
+  } elseif ($step -eq "analysis/r4/refit/run.R") {
+    # Resumes from its keyed draw records if interrupted.
+    Invoke-RStep -RscriptPath $rscript -Step $step -StepArgs @("--draws", "500", "--workers", "2")
+  } elseif ($step -eq "analysis/r4/endpoints/run.R") {
+    Invoke-RStep -RscriptPath $rscript -Step $step -StepArgs @("--workers", "2")
+  } elseif ($step -like "analysis/r3_external_*.py" -or $step -like "analysis/r4/external/*.py") {
     Invoke-PythonStep -Step $step -Isolated
   } elseif ($step -eq "analysis/risk_audit.py") {
     Invoke-PythonStep -Step $step -StepArgs @("--reference", "results/tables/nested_benchmark_repeat_metrics.csv")
@@ -311,5 +401,5 @@ foreach ($step in $steps) {
 
 Write-Host ""
 Write-Host "Pipeline complete."
-[pscustomobject]@{command = "run_pipeline.ps1 (SkipInstall=$SkipInstall; ForceDownload=$ForceDownload; NestedWorkers=$NestedWorkers; StartAt=$StartAt; R2Refit=$R2Refit; R2Transfer=$R2Transfer; R2Cached=$R2Cached; R3FullRefit=$R3FullRefit; R3External=$R3External; R3Baselines=$R3Baselines)"; exit_status = 0; completed_utc = [DateTime]::UtcNow.ToString('o')} |
+[pscustomobject]@{command = "run_pipeline.ps1 (SkipInstall=$SkipInstall; ForceDownload=$ForceDownload; NestedWorkers=$NestedWorkers; StartAt=$StartAt; R2Refit=$R2Refit; R2Transfer=$R2Transfer; R2Cached=$R2Cached; R3FullRefit=$R3FullRefit; R3External=$R3External; R3Baselines=$R3Baselines; R4Refit=$R4Refit; R4Reordering=$R4Reordering; R4Nulls=$R4Nulls; R4Metrics=$R4Metrics; R4Endpoints=$R4Endpoints; R4External=$R4External; R4Inference=$R4Inference)"; exit_status = 0; completed_utc = [DateTime]::UtcNow.ToString('o')} |
   Export-Csv -LiteralPath "results/tables/revision_command_log.csv" -Append -NoTypeInformation
