@@ -1,0 +1,11 @@
+assumption,statement
+scores,"Clinical and augmented scores: smoothed bootstrap (kernel 0.1) of the 171 observed CPTAC-3 pairs, Pearson 0.888."
+hazard,"Proportional hazards, Weibull baseline with shape 1.042 (marginal fit to the 171 patients); the log hazard is linear in the clinical score and in the part of the augmented score uncorrelated with it."
+true delta C,Population Harrell C of the augmented minus the clinical score under the simulated censoring distribution; both scoring rules are fixed.
+clinical C,Population clinical Harrell C held at the observed 0.6899 in every scenario.
+events,"Expected event fraction held at 30/171 = 0.1754, so larger cohorts have proportionally more events."
+censoring,"Independent of scores and event times, drawn from the reverse Kaplan-Meier distribution of CPTAC-3 follow-up; times rounded up to days."
+interval,"95% percentile interval from 1,000 paired patient-bootstrap draws, as in Round 3."
+conditioning,Conditional on the locked TCGA coefficients; model-fitting uncertainty is not simulated.
+cohorts,"2,000 simulated cohorts per scenario and size; Monte Carlo standard errors are in the results table."
+interpretation,"Design scenarios fixed before simulation. None is an estimate of the true effect, and no observed power is claimed."

@@ -1,0 +1,7 @@
+analysis,metric,estimate,lower,upper,p_null_centred,n,deaths,comparable_pairs,draws,status
+primary_pathologic_T,clinical_c,0.685307575,0.5860969388,0.7796286111,NA,90,29,1967,10000,evaluated once
+primary_pathologic_T,augmented_c,0.6995424504,0.6077909478,0.7866668802,NA,90,29,1967,10000,evaluated once
+primary_pathologic_T,delta_c,0.01423487544,-0.04411802221,0.07897486908,0.6472352765,90,29,1967,10000,evaluated once
+sensitivity_donor_stage_T,clinical_c,0.6995424504,0.5946492761,0.7982025299,NA,90,29,1967,10000,evaluated once
+sensitivity_donor_stage_T,augmented_c,0.7071682766,0.6123043716,0.7960124269,NA,90,29,1967,10000,evaluated once
+sensitivity_donor_stage_T,delta_c,0.007625826131,-0.05387030512,0.07699735549,0.8245175482,90,29,1967,10000,evaluated once

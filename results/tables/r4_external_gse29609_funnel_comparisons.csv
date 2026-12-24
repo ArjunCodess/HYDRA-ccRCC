@@ -1,0 +1,11 @@
+orientation,comparison,rate_complete_rule,rate_other,difference,lower,upper,interval
+as_deposited,complete_rule minus survival_only,0.2,0.1578947368,0.04210526316,-0.1944444444,0.2695969203,"stage 24 paired gene bootstrap, 2,000 draws, percentile 95%"
+as_deposited,complete_rule minus de_only,0.2,0.3125,-0.1125,NA,NA,none (descriptive; no published interval)
+as_deposited,complete_rule minus leave_out_gse53757,0.2,0.1428571429,0.05714285714,NA,NA,none (descriptive; no published interval)
+as_deposited,complete_rule minus leave_out_gse40435,0.2,0.25,-0.05,NA,NA,none (descriptive; no published interval)
+as_deposited,complete_rule minus expression_matched_control,0.2,0.4285714286,-0.2285714286,NA,NA,none (descriptive; no published interval)
+sign_reversed,complete_rule minus survival_only,0.8,0.8421052632,-0.04210526316,-0.2695969203,0.1944444444,"stage 24 paired gene bootstrap, 2,000 draws, percentile 95%"
+sign_reversed,complete_rule minus de_only,0.8,0.6875,0.1125,NA,NA,none (descriptive; no published interval)
+sign_reversed,complete_rule minus leave_out_gse53757,0.8,0.8571428571,-0.05714285714,NA,NA,none (descriptive; no published interval)
+sign_reversed,complete_rule minus leave_out_gse40435,0.8,0.75,0.05,NA,NA,none (descriptive; no published interval)
+sign_reversed,complete_rule minus expression_matched_control,0.8,0.5714285714,0.2285714286,NA,NA,none (descriptive; no published interval)

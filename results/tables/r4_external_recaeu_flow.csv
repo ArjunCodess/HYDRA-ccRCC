@@ -1,0 +1,3 @@
+analysis,donors_with_rna,expression_samples,tumour_samples,universe_symbols_covered,universe_symbols,panel_genes_covered,age_available,grade_available,scored,excluded_covariates,excluded_unknown_vital_status,excluded_no_positive_time,analysed,deaths,t_from_specimen,median_followup_days_reverse_km,max_time_days,overlap_with_tcga_patient_ids,score_md5
+primary_pathologic_T,91,136,91,15962,16180,197,91,90,90,1,0,0,90,29,71,1932,2271,0,a3c44a84d0157825832406b923f30b58
+sensitivity_donor_stage_T,91,136,91,15962,16180,197,91,90,90,1,0,0,90,29,71,1932,2271,0,cfa87ea5c36c6229070c10eba4c581b2

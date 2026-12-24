@@ -1,0 +1,2 @@
+cohort,n,events,event_fraction,median_followup_days_reverse_km,max_time_days,score_pearson,score_spearman,clinical_lp_sd,augmented_lp_sd
+CPTAC-3,171,30,0.1754385965,1442,1952,0.8875570461,0.8976504188,0.7268963212,0.8380938727

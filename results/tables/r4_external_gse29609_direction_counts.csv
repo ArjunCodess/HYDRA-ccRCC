@@ -1,0 +1,26 @@
+gene_set,model,cohort,orientation,source,tested,present,same_direction,opposite_direction,same_nominal,opposite_nominal,same_bh,opposite_bh,directional_rate,reading
+candidates_23,unadjusted,GSE29609,as_deposited,refit in this step,23,21,5,16,0,4,0,2,0.2380952381,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+candidates_23,age_grade,GSE29609,as_deposited,refit in this step,23,21,9,12,1,1,0,0,0.4285714286,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+candidates_23,age_grade_t,GSE29609,as_deposited,refit in this step,23,21,9,12,0,1,0,0,0.4285714286,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+complete_rule,unadjusted,GSE29609,as_deposited,refit in this step,22,20,4,16,0,4,0,2,0.2,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+survival_only,unadjusted,GSE29609,as_deposited,refit in this step,22,19,3,16,0,4,0,3,0.1578947368,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+de_only,unadjusted,GSE29609,as_deposited,refit in this step,22,16,5,11,2,4,0,0,0.3125,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+leave_out_gse53757,unadjusted,GSE29609,as_deposited,refit in this step,22,21,3,18,0,3,0,2,0.1428571429,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+leave_out_gse40435,unadjusted,GSE29609,as_deposited,refit in this step,22,20,5,15,0,4,0,3,0.25,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+expression_matched_control,unadjusted,GSE29609,as_deposited,refit in this step,22,21,9,12,0,1,0,0,0.4285714286,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+candidates_23,unadjusted,GSE29609,sign_reversed,refit in this step,23,21,16,5,4,0,2,0,0.7619047619,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+candidates_23,age_grade,GSE29609,sign_reversed,refit in this step,23,21,12,9,1,1,0,0,0.5714285714,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+candidates_23,age_grade_t,GSE29609,sign_reversed,refit in this step,23,21,12,9,1,0,0,0,0.5714285714,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+complete_rule,unadjusted,GSE29609,sign_reversed,refit in this step,22,20,16,4,4,0,2,0,0.8,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+survival_only,unadjusted,GSE29609,sign_reversed,refit in this step,22,19,16,3,4,0,3,0,0.8421052632,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+de_only,unadjusted,GSE29609,sign_reversed,refit in this step,22,16,11,5,4,2,0,0,0.6875,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+leave_out_gse53757,unadjusted,GSE29609,sign_reversed,refit in this step,22,21,18,3,3,0,2,0,0.8571428571,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+leave_out_gse40435,unadjusted,GSE29609,sign_reversed,refit in this step,22,20,15,5,4,0,3,0,0.75,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+expression_matched_control,unadjusted,GSE29609,sign_reversed,refit in this step,22,21,12,9,1,0,0,0,0.5714285714,orientation not chosen by survival; reversal does not make pooled-reference ratios abundance ranks
+candidates_23,unadjusted,E-MTAB-1980,as_deposited,"stage 14 table, not refit",23,22,21,1,13,0,13,0,0.9545454545,unaffected by the GSE29609 sign question
+complete_rule,unadjusted,E-MTAB-1980,as_deposited,"stage 24 table, not refit",22,21,21,0,13,0,13,0,1,unaffected by the GSE29609 sign question
+survival_only,unadjusted,E-MTAB-1980,as_deposited,"stage 24 table, not refit",22,18,18,0,13,0,11,0,1,unaffected by the GSE29609 sign question
+de_only,unadjusted,E-MTAB-1980,as_deposited,"stage 24 table, not refit",22,20,18,2,6,0,3,0,0.9,unaffected by the GSE29609 sign question
+leave_out_gse53757,unadjusted,E-MTAB-1980,as_deposited,"stage 24 table, not refit",22,21,20,1,16,0,16,0,0.9523809524,unaffected by the GSE29609 sign question
+leave_out_gse40435,unadjusted,E-MTAB-1980,as_deposited,"stage 24 table, not refit",22,21,21,0,14,0,14,0,1,unaffected by the GSE29609 sign question
+expression_matched_control,unadjusted,E-MTAB-1980,as_deposited,"stage 24 table, not refit",22,22,11,11,2,5,2,5,0.5,unaffected by the GSE29609 sign question

@@ -1,0 +1,10 @@
+source,rows,reproduced
+stage13 unadjusted log HR,23,TRUE
+stage13 unadjusted p,23,TRUE
+stage13 adjusted log HR,23,TRUE
+stage46 harmonized log HR,63,TRUE
+stage46 harmonized SE,63,TRUE
+stage24 funnel gene log HR and p,132,TRUE
+stage24 funnel summary counts,6,TRUE
+stage24 paired gene bootstrap,1,TRUE
+stage46 heterogeneity,69,TRUE
