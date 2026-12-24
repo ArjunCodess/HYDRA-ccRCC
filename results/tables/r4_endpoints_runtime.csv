@@ -1,0 +1,15 @@
+analysis,endpoint,arm,seconds,runtime_faults_reexecuted
+endpoints,dss,clinical,0.6,0
+m0,os,clinical,0.89,0
+endpoints,pfi,clinical,0.64,0
+endpoints,dss,hydra,683.76,0
+m0,os,hydra,905.53,0
+endpoints,pfi,hydra,661.84,0
+endpoints,dss,richer,0.74,0
+m0,os,richer,0.76,0
+endpoints,pfi,richer,0.9,0
+endpoints,dss,ridge,922.89,0
+m0,os,ridge,553.61,0
+endpoints,pfi,ridge,1751.1,0
+endpoints,all,whole fold including DESeq2,14449.69,0
+m0,all,whole fold including DESeq2,10944.68,0

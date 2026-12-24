@@ -1,0 +1,21 @@
+endpoint,state,vital_status,tumor_status,patients
+dss,0,Alive,#N/A,10
+dss,missing,Dead,#N/A,6
+dss,0,Alive,TUMOR FREE,287
+dss,2,Dead,TUMOR FREE,51
+dss,0,Alive,WITH TUMOR,47
+dss,1,Dead,WITH TUMOR,108
+dss,0,Alive,[Discrepancy],3
+dss,missing,Dead,[Discrepancy],5
+pfi,0,Alive,#N/A,10
+pfi,1,Dead,#N/A,2
+pfi,2,Dead,#N/A,4
+pfi,0,Alive,TUMOR FREE,275
+pfi,1,Alive,TUMOR FREE,12
+pfi,2,Dead,TUMOR FREE,51
+pfi,0,Alive,WITH TUMOR,11
+pfi,1,Alive,WITH TUMOR,36
+pfi,1,Dead,WITH TUMOR,108
+pfi,0,Alive,[Discrepancy],3
+pfi,1,Dead,[Discrepancy],1
+pfi,2,Dead,[Discrepancy],4

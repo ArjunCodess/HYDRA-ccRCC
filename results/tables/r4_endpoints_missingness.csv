@@ -1,0 +1,6 @@
+endpoint,variable,patients,missing,missing_alive,missing_dead,missing_tumor_status_unavailable,missing_tumor_status_discrepancy
+dss,state,517,11,0,11,6,5
+dss,time,517,0,0,0,0,0
+pfi,state,517,0,0,0,0,0
+pfi,time,517,2,1,1,0,0
+dss,cause_of_death (source field),517,517,347,170,NA,NA

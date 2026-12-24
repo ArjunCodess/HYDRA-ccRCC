@@ -1,0 +1,4 @@
+check,mean_c_difference,mean_brier3_difference
+"full-cohort OS, clinical vs stored stage-31 summary",0,0
+"full-cohort OS, hydra vs stored stage-31 summary",0,0
+"full-cohort OS, ridge vs stored stage-31 summary",0,0

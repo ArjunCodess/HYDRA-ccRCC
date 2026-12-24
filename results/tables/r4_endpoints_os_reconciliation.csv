@@ -1,0 +1,4 @@
+group,patients,event_status_disagreements,times_identical,curated_time_longer,curated_time_shorter,min_difference_days,max_difference_days,decision
+all,517,0,511,5,1,-228,1515,repository OS kept (frozen benchmark endpoint); curated OS used as a sensitivity only
+alive (censored),347,0,343,3,1,-228,483,repository OS kept (frozen benchmark endpoint); curated OS used as a sensitivity only
+dead,170,0,168,2,0,0,1515,repository OS kept (frozen benchmark endpoint); curated OS used as a sensitivity only

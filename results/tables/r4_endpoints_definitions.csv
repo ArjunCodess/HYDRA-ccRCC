@@ -1,0 +1,54 @@
+sheet,line,text
+TCGA-CDR_Notes,1,Recommended use of the endpoints:
+TCGA-CDR_Notes,2,"For clinical outcome endpoints, we recommend the use of PFI for progression-free interval, and OS for overall survival. Both endpoints are relatively accurate. Given the relatively short follow-up time, PFI is preferred over OS. Detailed recommendations please refer to Table 3 in the accompanying paper."
+TCGA-CDR_Notes,3,"DFI was derived based on data fields of ""treatment_outcome_first_course"", ""residual_tumor"", and ""margin_status"". The endpoint is relatively accurate. For SKCM, THYM, UVM, DFI is not available."
+TCGA-CDR_Notes,4,"DSS is relatively accurate for CESC, PAAD, and UVM, and is approximated for other tumor types."
+TCGA-CDR_Notes,5,Data Columns:
+TCGA-CDR_Notes,6,Original Clinical Data
+TCGA-CDR_Notes,7,"type: cancer type such as brca, ov, blca, skcm, gbm, and so on."
+TCGA-CDR_Notes,8,"10 features from the main files: ""age_at_initial_pathologic_diagnosis"",  ""gender"", ""race"", ""ajcc_pathologic_tumor_stage"", ""clinical_stage"", ""histological_type"", ""histological_grade"", ""initial_pathologic_dx_year"", ""menopause_status"", ""birth_days_to"" ;  The values in  ""clinical_stage"" for ""THYM"" are its ""masaoka_stage"" values."
+TCGA-CDR_Notes,9,Updated Clinical Data from follow-up files
+TCGA-CDR_Notes,10,vital_status: the latest updated vital status from follow-up data.
+TCGA-CDR_Notes,11,tumor_status: the latest updated tumor status from follow-up data.
+TCGA-CDR_Notes,12,"last_contact_days_to: the latest ""last_contact_days_to"" updated from the follow-up data files."
+TCGA-CDR_Notes,13,"death_days_to: the available ""death_days_to"" from the follow-up data files."
+TCGA-CDR_Notes,14,"cause_of_death: the available ""cause_of_death"" from the follow-up data files."
+TCGA-CDR_Notes,15,"new_tumor_event_type, new_tumor_event_site, new_tumor_event_site_other are the values corresponding to new_tumor_event_dx_days_to"
+TCGA-CDR_Notes,16,new_tumor_event_dx_days_to: smallest days from all new_tumor_event_dx_days_to in follow-up files
+TCGA-CDR_Notes,17,"treatment_outcome_first_course (for deriving DFI): the available data in the field of ""treatment_outcome_first_course"" from the main and follow-up files."
+TCGA-CDR_Notes,18,"residual_tumor (for deriving DFI): 5 diseases did not have ""treament_outcome_first_course"" but had ""residual_tumor"" from the main file. These 5 diseases were CHOL ,LIHC, MESO, SARC, and THCA."
+TCGA-CDR_Notes,19,"margin_status (for deriving DFI): BRCA did not have ""treatment_outcome_first_course"" nor ""residual_tumor"" but had ""margin_status"". SARC also had this field but its field of ""residual_tumor"" was used."
+TCGA-CDR_Notes,20,Derived Clinical Data
+TCGA-CDR_Notes,21,"OS: overall survival event, 1 for death from any cause, 0 for alive."
+TCGA-CDR_Notes,22,"OS.time: overall survival time in days, last_contact_days_to or death_days_to, whichever is larger."
+TCGA-CDR_Notes,23,"DSS: disease-specific survival event, 1 for patient whose vital_status was Dead and tumor_status was WITH TUMOR. If a patient died from the disease shown in field of cause_of_death, the status of DSS would be 1 for the patient.  0 for patient whose vital_status was Alive or whose vital_status was Dead and tumor_status was  TUMOR FREE. This is not a 100% accurate definition but is the best we could do with this dataset. Technically a patient could be with tumor but died of a car accident and therefore incorrectly considered as an event."
+TCGA-CDR_Notes,24,"DSS.time: disease-specific survival time in days, last_contact_days_to or death_days_to, whichever is larger."
+TCGA-CDR_Notes,25,"DFI: disease-free interval event, 1 for patient having new tumor event whether it is a local recurrence, distant metastasis, new primary tumor of the cancer, including cases with a new tumor event whose type is N/A.  Disease free was defined by: first, treatment_outcome_first_course is ""Complete Remission/Response""; if the tumor type doesn't have ""treatment_outcome_first_course"" then disease-free was defined by the value ""R0"" in the field of ""residual_tumor""; otherwise, disease-free was defined by the value ""negative"" in the field of ""margin_status"". If the tumor type did not have any of these fields, then its DFI was NA."
+TCGA-CDR_Notes,26,0 for censored otherwise. New primary tumor in other organ was censored; patients who were Dead with tumor without new tumor event are excluded; patients wih stage IV are excluded too.
+TCGA-CDR_Notes,27,"DFI.time: disease-free interval time in days, new_tumor_event_dx_days_to for events, or for censored cases, either last_contact_days_to or death_days_to, whichever is applicable."
+TCGA-CDR_Notes,28,"PFI: progression-free interval event, 1 for patient having new tumor event whether it was a progression of disease, local recurrence, distant metastasis, new primary tumors all sites , or died with the cancer without new tumor event, including cases with a new tumor event whose type is N/A."
+TCGA-CDR_Notes,29,0 for censored otherwise.
+TCGA-CDR_Notes,30,"PFI.time: progression-free interval time in days, for events, either new_tumor_event_dx_days_to or death_days_to,  whichever is applicable; or for censored cases, either last_contact_days_to or death_days_to, whichever is applicable."
+TCGA-CDR_Notes,31,Other
+TCGA-CDR_Notes,32,Redaction: to show if the case is redacted.
+ExtraEndpoints_Notes,1,Supplemental endpoints
+ExtraEndpoints_Notes,2,"PFI.1: progression-free interval event, 1 for patient having new tumor event whether it was a progression of disease, local recurrence, distant metastasis, new primary tumor of the cancer, or died with the cancer without new tumor event, , including cases with a new tumor event whose type is N/A."
+ExtraEndpoints_Notes,3,0 for censored otherwise. New primary tumor in other organ was censored.
+ExtraEndpoints_Notes,4,"PFI.time.1: progression-free interval time in days, for events, either new_tumor_event_dx_days_to or death_days_to,  whichever is applicable; or for censored cases, either last_contact_days_to or death_days_to, whichever is applicable."
+ExtraEndpoints_Notes,5,"PFI.2: progression-free interval event, 1 for patient having new tumor event whether it was a progression of disease, local recurrence, distant metastasis, new primary tumor of the cancer, or died with the cancer without new tumor event, excluding cases with a new tumor event whose type is N/A."
+ExtraEndpoints_Notes,6,0 for censored otherwise. New primary tumor in other organ was censored.
+ExtraEndpoints_Notes,7,"PFI.time.2: progression-free interval time in days, for events, either new_tumor_event_dx_days_to or death_days_to,  whichever is applicable; or for censored cases, either last_contact_days_to or death_days_to, whichever is applicable."
+ExtraEndpoints_Notes,8,"PFS: progression-free survival event, 1 for patient having new tumor event whether it was a progression of disease, local recurrence, distant metastasis, new primary tumors all sites , or otherwise, died with any caurses. Cases with a new tumor event whose type is N/A is included."
+ExtraEndpoints_Notes,9,0 for censored otherwise.
+ExtraEndpoints_Notes,10,"PFS.time: progression-free survival time in days, for events, either new_tumor_event_dx_days_to or death_days_to,  whichever is applicable; or for censored cases, either last_contact_days_to or death_days_to, whichever is applicable."
+ExtraEndpoints_Notes,11,Endpoints with Competing risk events
+ExtraEndpoints_Notes,12,"DSS_cr: disease-specific survival with competing risk events, 0 for censored, 1 for DSS event of interest, 2 for competing risk death."
+ExtraEndpoints_Notes,13,"DSS.time.cr: disease-specific survival time in days, whose values are the same as DSS.time in Tab TCGA-CDR."
+ExtraEndpoints_Notes,14,"DFI.cr: disease-free interval with competing risk events, 0 for censored, 1 for DFI event of interest, 2 for competing risk death."
+ExtraEndpoints_Notes,15,"DFI.time.cr: disease-free interval time in days, whose values are the same as DFI.time in Tab TCGA-CDR."
+ExtraEndpoints_Notes,16,"PFI.cr: progression-free interval with competing risk events, 0 for censored, 1 for PFI event of interest, 2 for competing risk death."
+ExtraEndpoints_Notes,17,"PFI.time.cr: progression-free interval time in days, whose values are the same as PFI.time in Tab TCGA-CDR."
+ExtraEndpoints_Notes,18,"PFI.1.cr: progression-free interval (PFI.1) with competing risk events, 0 for censored, 1 for PFI.1 event of interest, 2 for competing risk death."
+ExtraEndpoints_Notes,19,"PFI.time.1.cr: progression-free interval time in days, whose values are the same as PFI.time.1"
+ExtraEndpoints_Notes,20,"PFI.2.cr: progression-free interval (PFI.2) with competing risk events, 0 for censored, 1 for PFI.2 event of interest, 2 for competing risk death."
+ExtraEndpoints_Notes,21,"PFI.time.2.cr: progression-free interval time in days, whose values are the same as PFI.time.2"

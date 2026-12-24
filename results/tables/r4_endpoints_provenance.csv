@@ -1,0 +1,47 @@
+key,value
+version,r4-endpoints-1
+seed,2026122303
+repeats,10
+outer_folds,5
+inner_folds,5
+bootstrap_draws,2000
+bootstrap_seed,2026122312
+horizon_days,1095
+m0_merged_levels,stage: Stage I/Stage II/Stage III/Stage IV -> Stage I/Stage II/Stage III-IV; pT: T1/T2/T3/T4 -> T1/T2/T3-4
+m0_richer_terms,age + sex + pT + pN + grade3
+m0_removed_constant_terms,pM
+endpoints_merged_levels,
+endpoints_richer_terms,age + sex + pT + pN + pM + grade3
+endpoints_removed_constant_terms,
+cohort_digest,c1a385631bbec0757dcbaa1e6ddd3422 889c155e6176ba043d83e6153fdee726 a7e194d3995ce2cf4de79bda009eae6b 81a71e1bca420ae8f9323238346abc3c cdc7ba6a5e8665407e5c9ad6d0f96ba2
+R,4.6.1
+package_survival,3.8.6
+package_glmnet,5.0
+package_DESeq2,1.52.0
+package_SummarizedExperiment,1.42.0
+package_org.Hs.eg.db,3.23.1
+package_dplyr,1.2.1
+package_readr,2.2.0
+package_ggplot2,4.0.3
+input_md5:data/processed/tcga_kirc_star_counts_se.rds,40d514360c71ab6316fb7caf73230105
+input_md5:data/metadata/tcga_kirc_clinical.csv,61ad4dffc54628737410af4123200c25
+input_md5:results/tables/gse40435_limma_tumor_vs_normal.csv,4634b53096378d2e61ec8ab74a4b2a8d
+input_md5:results/tables/gse53757_limma_tumor_vs_normal.csv,c3416cb3972f8a74f4e178166a6bd506
+input_md5:results/tables/nested_benchmark_predictions.csv,0cf0c994d0d3883d108c319ec1f6965c
+input_sha256:TCGA-CDR,ea594c0fbb6731477c7ac511fab449ca9c38b0d42d269591ed9f5c4090e75a5a
+source_md5_lf:analysis/00_config.R,4942f19556fc9e29318465d56fd7fca8
+source_md5_lf:analysis/functions/io.R,a8a7c5d4f43549280f5ded3a481bc2cb
+source_md5_lf:analysis/functions/tcga_metadata.R,5fcc3f4b6477700fb8b9d280d8e31289
+source_md5_lf:analysis/functions/patient_samples.R,5378fc1625a6fe8394a90b0e176d2be6
+source_md5_lf:analysis/functions/frozen_normalization.R,60859f22c927052e98385e52d158ba9e
+source_md5_lf:analysis/functions/nested_benchmark.R,cf924d574bde5d9ae8944a36b5b657db
+source_md5_lf:analysis/functions/r2_refit.R,0393f131e0127fe8828ebb89bac22aec
+source_md5_lf:analysis/functions/r3_baselines_data.R,874c04b12335b06a8a82205979af085f
+source_md5_lf:analysis/functions/r3_baselines_eval.R,b828d3bb4794f573d144d5a378a7c254
+source_md5_lf:analysis/functions/r3_full_refit.R,8650df16807968b6c7fea80c5cb5a48b
+source_md5_lf:analysis/r4/endpoints/core.R,3ea66c1c89a232c76c96fb3d6acc1d26
+source_md5_lf:analysis/r4/endpoints/score.R,3c85f5178bd0ee9f72db7d18859089d2
+source_md5_lf:analysis/r4/endpoints/aggregate.R,de5d424b4665fac1502267af9ee4d857
+source_md5_lf:analysis/r4/endpoints/run.R,19e793f2541e1b2e73000ca242c6a9d0
+source_md5_lf:analysis/r4/endpoints/extract_cdr.py,f6238545331cccbd7f06b3a989dd8f77
+source_md5_lf:analysis/r4/endpoints/PRESPEC.md,e183c39b56bf8826b4cb72678adc6893
