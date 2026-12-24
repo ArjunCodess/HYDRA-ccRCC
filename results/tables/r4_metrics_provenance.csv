@@ -1,0 +1,63 @@
+section,item,value
+input_md5,results/tables/nested_benchmark_predictions.csv,0cf0c994d0d3883d108c319ec1f6965c
+input_md5,results/tables/nested_benchmark_repeat_metrics.csv,f1e710d1696c72c1488ce198d5c68a52
+input_md5,results/tables/nested_benchmark_summary.csv,3858db65fd62fe682af7ddbd76e96a3e
+input_md5,results/tables/within_fold.csv,d612244dc33c46258d55012c0a439ab7
+input_md5,results/tables/r3_external_flow.csv,18643e4b647b40076e28b15288652147
+input_md5,results/tables/r3_external_metrics.csv,db2c3b0c5f7a0f0b43a225a142ac49fd
+input_md5,data/processed/gse29609_series_matrix.rds,dc539a07d8adfcb5283edcab83f1e09c
+input_md5,data/raw/arrayexpress/E-MTAB-1980/supplementary_table_1.xlsx,eed32a4474da4a06bd2b4d65f7e1fa19
+input_md5,tmp/r3-external/cptac3/clinical_outcomes.csv,10c3da34d0fd22fd2f797ea17b93930e
+input_md5,tmp/r3-external/dartmouth/clinical_outcomes.csv,a4d41027864f40fc6e3359d25bd6d9cf
+input_md5,tmp/r2-transfer/locked_model.rds,391e1186c0e5859d15d887bc22b40e87
+input_md5,tmp/r3-external/scores/GSE29609_as_deposited_H0_scores.csv,20f27171a04c80f83352ed28d95dc2a8
+input_md5,tmp/r3-external/scores/GSE29609_flipped_H0_scores.csv,0eb8e1a3551c2eba5240a86a9b644861
+input_md5,tmp/r3-external/scores/E_MTAB_1980_as_deposited_H0_scores.csv,a9bde2b6dbfe0c4ce0d02ba7ecd55cc1
+input_md5,tmp/r3-external/scores/GSE29609_as_deposited_H1_scores.csv,88fc987a86bbe28806e0d9a2acdcff33
+input_md5,tmp/r3-external/scores/GSE29609_flipped_H1_scores.csv,d6b8233e70f182e40cc653e725c86a32
+input_md5,tmp/r3-external/scores/E_MTAB_1980_as_deposited_H1_scores.csv,c2c1c9963391fe572ac332630701f369
+input_md5,tmp/r3-external/scores/GSE29609_as_deposited_H2_scores.csv,1eea7f76402198ba52baeebbf5c9f989
+input_md5,tmp/r3-external/scores/GSE29609_flipped_H2_scores.csv,5358d65784517c9c29bc83e9f7093140
+input_md5,tmp/r3-external/scores/E_MTAB_1980_as_deposited_H2_scores.csv,b5c825858dc0e263b67ee124b18d621a
+input_md5,tmp/r3-external/scores/CPTAC_3_as_deposited_H0_scores.csv,645cbe94dbb6c738c83edffc8464d4a5
+input_md5,tmp/r3-external/scores/CPTAC_3_as_deposited_H1_scores.csv,d87f544cd46b28b0b69a01510043f6a2
+input_md5,tmp/r3-external/scores/CPTAC_3_as_deposited_H2_scores.csv,080079a4aa7d75350a4291fdcb33b2df
+input_md5,tmp/r3-external/scores/Dartmouth_as_deposited_H0_D1_scores.csv,bbc5e16cda8639a238097900ebd7bc43
+input_md5,tmp/r3-external/scores/Dartmouth_as_deposited_H0_D2_scores.csv,dbc8eb217442bd8feda45634122f7d0a
+code_md5,analysis/r4/metrics/functions.R,984443023433dff415087c7bf0399685
+code_md5,analysis/r4/metrics/run.R,91f26d122b3c8f8529f0a6124004d704
+code_md5,analysis/r4/metrics/figures.R,3ad76634098b09892e0a441c48b4a697
+code_md5,analysis/tests/r4_metrics.R,bc4ff21ccbda7408a0e58ee039dc8613
+software,R,4.6.1
+software,survival,3.8.6
+software,splines,4.6.1
+software,rng,Mersenne-Twister / Inversion / Rejection
+seed,tcga_bootstrap,2026122302
+seed,external_GSE29609,2026122303
+seed,external_E-MTAB-1980,2026122304
+seed,external_CPTAC-3,2026122305
+seed,external_Dartmouth|D1,2026122306
+seed,external_Dartmouth|D2,2026122307
+setting,draws,2000
+setting,workers,1
+setting,min_censoring_survival,0.1
+setting,min_events,10
+setting,min_controls,10
+exclusion,TCGA-KIRC patients excluded from the saved 517,0
+exclusion,GSE29609|as_deposited|H0 (Round 3 covariate rows not evaluated),0
+exclusion,GSE29609|flipped|H0 (Round 3 covariate rows not evaluated),0
+exclusion,E-MTAB-1980|as_deposited|H0 (Round 3 covariate rows not evaluated),2
+exclusion,GSE29609|as_deposited|H1 (Round 3 covariate rows not evaluated),0
+exclusion,GSE29609|flipped|H1 (Round 3 covariate rows not evaluated),0
+exclusion,E-MTAB-1980|as_deposited|H1 (Round 3 covariate rows not evaluated),2
+exclusion,GSE29609|as_deposited|H2 (Round 3 covariate rows not evaluated),0
+exclusion,GSE29609|flipped|H2 (Round 3 covariate rows not evaluated),0
+exclusion,E-MTAB-1980|as_deposited|H2 (Round 3 covariate rows not evaluated),2
+exclusion,CPTAC-3|as_deposited|H0 (Round 3 covariate rows not evaluated),24
+exclusion,CPTAC-3|as_deposited|H1 (Round 3 covariate rows not evaluated),24
+exclusion,CPTAC-3|as_deposited|H2 (Round 3 covariate rows not evaluated),24
+exclusion,Dartmouth|as_deposited|H0|D1 (Round 3 covariate rows not evaluated),16
+exclusion,Dartmouth|as_deposited|H0|D2 (Round 3 covariate rows not evaluated),25
+failure,retried computations (transient R errors),0
+failure,nonconverged calibration draws,29
+run,elapsed_seconds,238

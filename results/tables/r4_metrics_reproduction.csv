@@ -1,0 +1,29 @@
+check,cohort,n_compared,max_abs_difference,tolerance,pass
+Cox calibration slope per repeat,TCGA-KIRC,60,2.2204460489999999e-16,1e-8,TRUE
+mean Cox calibration slope,TCGA-KIRC,6,1.1102230249999998e-16,1e-8,TRUE
+Harrell C per repeat,TCGA-KIRC,60,1.1102230249999998e-16,1e-10,TRUE
+stage-31 bootstrap interval of the change in Harrell C,TCGA-KIRC,10,1.2836953719999998e-16,1e-10,TRUE
+within-fold change in C,TCGA-KIRC,5,4.94799271e-11,1e-9,TRUE
+Uno truncated C vs survival::concordance,TCGA-KIRC,180,3.3306690739999997e-16,1e-10,TRUE
+Harrell C vs Round 3,GSE29609|as_deposited|H0,2,3.79311027e-11,1e-9,TRUE
+Harrell C vs Round 3,GSE29609|flipped|H0,2,3.10345083e-11,1e-9,TRUE
+Harrell C vs Round 3,E-MTAB-1980|as_deposited|H0,2,4.717859436e-11,1e-9,TRUE
+Uno truncated C vs survival::concordance,E-MTAB-1980|as_deposited|H0,2,0,1e-10,TRUE
+Harrell C vs Round 3,GSE29609|as_deposited|H1,2,3.10345083e-11,1e-9,TRUE
+Harrell C vs Round 3,GSE29609|flipped|H1,2,4.13793444e-11,1e-9,TRUE
+Harrell C vs Round 3,E-MTAB-1980|as_deposited|H1,2,1.512501235e-11,1e-9,TRUE
+Uno truncated C vs survival::concordance,E-MTAB-1980|as_deposited|H1,2,0,1e-10,TRUE
+Harrell C vs Round 3,GSE29609|as_deposited|H2,2,3.10345083e-11,1e-9,TRUE
+Harrell C vs Round 3,GSE29609|flipped|H2,2,3.10345083e-11,1e-9,TRUE
+Harrell C vs Round 3,E-MTAB-1980|as_deposited|H2,2,1.704481001e-11,1e-9,TRUE
+Uno truncated C vs survival::concordance,E-MTAB-1980|as_deposited|H2,2,1.1102230249999998e-16,1e-10,TRUE
+Harrell C vs Round 3,CPTAC-3|as_deposited|H0,2,4.021027955e-11,1e-9,TRUE
+Uno truncated C vs survival::concordance,CPTAC-3|as_deposited|H0,2,1.1102230249999998e-16,1e-10,TRUE
+Harrell C vs Round 3,CPTAC-3|as_deposited|H1,2,4.021027955e-11,1e-9,TRUE
+Uno truncated C vs survival::concordance,CPTAC-3|as_deposited|H1,2,0,1e-10,TRUE
+Harrell C vs Round 3,CPTAC-3|as_deposited|H2,2,4.021027955e-11,1e-9,TRUE
+Uno truncated C vs survival::concordance,CPTAC-3|as_deposited|H2,2,1.1102230249999998e-16,1e-10,TRUE
+Harrell C vs Round 3,Dartmouth|as_deposited|H0|D1,2,1.099376146e-11,1e-9,TRUE
+Uno truncated C vs survival::concordance,Dartmouth|as_deposited|H0|D1,3,1.1102230249999998e-16,1e-10,TRUE
+Harrell C vs Round 3,Dartmouth|as_deposited|H0|D2,2,2.646727282e-11,1e-9,TRUE
+Uno truncated C vs survival::concordance,Dartmouth|as_deposited|H0|D2,3,2.2204460489999999e-16,1e-10,TRUE

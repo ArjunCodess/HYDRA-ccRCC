@@ -1,0 +1,46 @@
+cohort,cell,time_unit,horizon,n,horizon_time,events,censored_by_horizon,controls,g_at_horizon,control_weight,max_case_weight,sum_case_weight,case_weight_ess,max_uno_weight,uno_weight_ess,status,reason
+TCGA-KIRC,TCGA-KIRC|benchmark,days,1y,517,365,48,41,428,0.9170250849,1.09048271,1.082892343,50.27339998,47.98315086,1.172655827,47.93275818,available,
+TCGA-KIRC,TCGA-KIRC|benchmark,days,3y,517,1095,108,122,287,0.7297827105,1.370270884,1.365512999,123.7322562,107.0953617,1.864625751,104.3585694,available,
+TCGA-KIRC,TCGA-KIRC|benchmark,days,5y,517,1825,147,223,147,0.4494422537,2.224979943,2.018963281,189.9279484,140.1587371,4.076212732,119.2179562,available,
+GSE29609,GSE29609|as_deposited|H0,unverified,1y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|as_deposited|H0,unverified,3y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|as_deposited|H0,unverified,5y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|flipped|H0,unverified,1y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|flipped|H0,unverified,3y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|flipped|H0,unverified,5y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+E-MTAB-1980,E-MTAB-1980|as_deposited|H0,months,1y,99,12,7,3,89,0.9684938717,1.032531056,1.032531056,7.104736025,6.999552927,1.066120381,6.99819262,unavailable,fewer than 10 events
+E-MTAB-1980,E-MTAB-1980|as_deposited|H0,months,3y,99,36,15,14,70,0.8380176984,1.19329222,1.084811109,15.46954458,14.992421,1.176815143,14.96881134,available,
+E-MTAB-1980,E-MTAB-1980|as_deposited|H0,months,5y,99,60,19,38,42,0.5355981831,1.867071308,1.329101609,20.58300508,18.82359043,1.766511087,18.23299813,available,
+GSE29609,GSE29609|as_deposited|H1,unverified,1y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|as_deposited|H1,unverified,3y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|as_deposited|H1,unverified,5y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|flipped|H1,unverified,1y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|flipped|H1,unverified,3y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|flipped|H1,unverified,5y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+E-MTAB-1980,E-MTAB-1980|as_deposited|H1,months,1y,99,12,7,3,89,0.9684938717,1.032531056,1.032531056,7.104736025,6.999552927,1.066120381,6.99819262,unavailable,fewer than 10 events
+E-MTAB-1980,E-MTAB-1980|as_deposited|H1,months,3y,99,36,15,14,70,0.8380176984,1.19329222,1.084811109,15.46954458,14.992421,1.176815143,14.96881134,available,
+E-MTAB-1980,E-MTAB-1980|as_deposited|H1,months,5y,99,60,19,38,42,0.5355981831,1.867071308,1.329101609,20.58300508,18.82359043,1.766511087,18.23299813,available,
+GSE29609,GSE29609|as_deposited|H2,unverified,1y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|as_deposited|H2,unverified,3y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|as_deposited|H2,unverified,5y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|flipped|H2,unverified,1y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|flipped|H2,unverified,3y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+GSE29609,GSE29609|flipped|H2,unverified,5y,39,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,unavailable,survival time unit unverified
+E-MTAB-1980,E-MTAB-1980|as_deposited|H2,months,1y,99,12,7,3,89,0.9684938717,1.032531056,1.032531056,7.104736025,6.999552927,1.066120381,6.99819262,unavailable,fewer than 10 events
+E-MTAB-1980,E-MTAB-1980|as_deposited|H2,months,3y,99,36,15,14,70,0.8380176984,1.19329222,1.084811109,15.46954458,14.992421,1.176815143,14.96881134,available,
+E-MTAB-1980,E-MTAB-1980|as_deposited|H2,months,5y,99,60,19,38,42,0.5355981831,1.867071308,1.329101609,20.58300508,18.82359043,1.766511087,18.23299813,available,
+CPTAC-3,CPTAC-3|as_deposited|H0,days,1y,171,365,9,34,128,0.7954818327,1.257099734,1.200811686,10.09123409,8.991640187,1.441948705,8.96534435,unavailable,fewer than 10 events
+CPTAC-3,CPTAC-3|as_deposited|H0,days,3y,171,1095,19,68,84,0.5779443126,1.730270509,1.69003166,25.65727724,18.40264625,2.856207012,16.8168126,available,
+CPTAC-3,CPTAC-3|as_deposited|H0,days,5y,171,1825,30,122,19,0.1556916757,6.422950975,3.211475488,48.96393147,27.53935707,10.31357481,21.03090937,available,
+CPTAC-3,CPTAC-3|as_deposited|H1,days,1y,171,365,9,34,128,0.7954818327,1.257099734,1.200811686,10.09123409,8.991640187,1.441948705,8.96534435,unavailable,fewer than 10 events
+CPTAC-3,CPTAC-3|as_deposited|H1,days,3y,171,1095,19,68,84,0.5779443126,1.730270509,1.69003166,25.65727724,18.40264625,2.856207012,16.8168126,available,
+CPTAC-3,CPTAC-3|as_deposited|H1,days,5y,171,1825,30,122,19,0.1556916757,6.422950975,3.211475488,48.96393147,27.53935707,10.31357481,21.03090937,available,
+CPTAC-3,CPTAC-3|as_deposited|H2,days,1y,171,365,9,34,128,0.7954818327,1.257099734,1.200811686,10.09123409,8.991640187,1.441948705,8.96534435,unavailable,fewer than 10 events
+CPTAC-3,CPTAC-3|as_deposited|H2,days,3y,171,1095,19,68,84,0.5779443126,1.730270509,1.69003166,25.65727724,18.40264625,2.856207012,16.8168126,available,
+CPTAC-3,CPTAC-3|as_deposited|H2,days,5y,171,1825,30,122,19,0.1556916757,6.422950975,3.211475488,48.96393147,27.53935707,10.31357481,21.03090937,available,
+Dartmouth,Dartmouth|as_deposited|H0|D1,days,1y,111,365,11,25,75,0.7622250463,1.311948492,1.311948492,12.60386311,10.9253499,1.721208845,10.70308632,available,
+Dartmouth,Dartmouth|as_deposited|H0|D1,days,3y,111,1095,23,43,45,0.5757754531,1.736788178,1.736788178,32.84453199,22.14524569,3.016433175,20.20658378,available,
+Dartmouth,Dartmouth|as_deposited|H0|D1,days,5y,111,1825,28,49,34,0.4915156307,2.034523294,2.034523294,41.826208,26.94828632,4.139285034,24.65051558,available,
+Dartmouth,Dartmouth|as_deposited|H0|D2,days,1y,102,365,10,23,69,0.7624032236,1.311641883,1.311641883,11.49671005,9.935383724,1.72040443,9.741573154,available,
+Dartmouth,Dartmouth|as_deposited|H0|D2,days,3y,102,1095,22,40,40,0.5703591852,1.753281136,1.753281136,31.86875458,21.19031295,3.07399474,19.3797006,available,
+Dartmouth,Dartmouth|as_deposited|H0|D2,days,5y,102,1825,27,46,29,0.475299321,2.103937363,2.103937363,40.98581648,25.9831909,4.426552426,23.75866147,available,
