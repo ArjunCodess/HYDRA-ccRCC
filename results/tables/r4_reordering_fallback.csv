@@ -1,0 +1,3 @@
+"arm","analysis","fallback_draws","fallback_pair_draws","changes_in_fallback_draws","eligible_pairs","consistently_beneficial","consistently_harmful","net_mean"
+"hydra","primary",1,7462,0,54340,236,79,0.000798035331692194
+"hydra","without_fallback_draws",1,0,0,54340,240,79,0.000834361486436089

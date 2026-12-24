@@ -1,0 +1,7 @@
+"arm","check","passed"
+"hydra","per-draw counts match survival::concordance (clinical and arm)",TRUE
+"hydra","swapping model labels reverses every net change",TRUE
+"hydra","identical predictors give zero change",TRUE
+"ridge","per-draw counts match survival::concordance (clinical and arm)",TRUE
+"ridge","swapping model labels reverses every net change",TRUE
+"ridge","identical predictors give zero change",TRUE
