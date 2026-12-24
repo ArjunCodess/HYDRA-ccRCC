@@ -1,21 +1,25 @@
-Main prose sentence count: 174
-Mean words per sentence: 17.1
-Longest sentence: 62 words
+Main prose sentence count: 227
+Mean words per sentence: 17.5
+Longest sentence: 53 words
 Sentences above 40 words require manual inspection:
-Refitting differential expression, every gate and ridge tuning on each bootstrap sample shows that the one-gene procedure's gain does not resolve under any estimator and that its selected gene changes across refits, while shrinkage over the same reproducible genes keeps a ranking gain within TCGA.
 Six gates define the shortlist: TCGA differential expression (FDR <0.05, |FC|) ; replication in direction in both GEO cohorts with nominal support in one ; Cox association adjusted for age, sex, stage and grade ; direction kept when stage or grade is dropped; and two stricter effect-size and FDR gates.
 A rule fixed before any Round 3 survival evaluation used three evidence lines that never touch survival: the GEO sample record, the raw Agilent channel files, and genome-wide associations of expression with grade and T category compared with E-MTAB-1980 and TCGA-KIRC.
 Decision curves at illustrative thresholds showed small net-benefit differences, mostly where nearly every patient is flagged (Supplementary Section~).
 
 
+r4_table_specificity.tex
+Random panels of the same size as the eligible panel gave a mean concordance gain of +0.0253, against +0.0257\ for the reproducible genes and +0.0260\ for all count-QC genes (Table~).
+Pairs and draws are dependent, so these numbers are descriptive only.
+
+
 r3_table_baselines.tex
 Stage alone gave a pooled concordance of 0.7196, stage plus grade 0.7239, the SSIGN-like components 0.7242, the Leibovich-like components 0.7076\ and the clinical model 0.7436\ (Table~).
-Against these baselines, the stored HYDRA arm's apparent advantage over weaker models comes mostly from the clinical covariates it carries (Supplementary Table~).
+Ridge refits for both endpoints are suppressed because folds failed to fit (8\ for DSS, 1\ for PFI).
 
 
-r3_transfer_figure.tex
+r4_transfer_figure.tex
 In CPTAC-3, the locked score raised concordance from 0.690\ to 0.738, a paired change of +0.0483\ (+0.0064\ to +0.0886; Figure~).
-Every point estimate except as-deposited GSE29609 is positive, but only the CPTAC-3 interval excludes zero, and that interval is not adjusted for the 14\ evaluations.
+A gain of 0.05 would be detected about half the time (51.4\%).
 
 
 r3_table_orientation.tex
