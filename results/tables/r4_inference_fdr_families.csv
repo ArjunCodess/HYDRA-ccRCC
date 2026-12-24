@@ -1,0 +1,50 @@
+source_table,adjusted_column,group,rows,with_adjusted_value,below_05
+tcga_kirc_deseq2_tumor_vs_normal.csv,padj,all,32192,32192,26547
+tcga_kirc_paired_deseq2_tumor_vs_normal.csv,padj,all,26208,26208,20661
+gse40435_limma_tumor_vs_normal.csv,padj,all,31314,31314,16990
+gse53757_limma_tumor_vs_normal.csv,padj,all,22880,22880,14843
+gse53757_unpaired_limma_tumor_vs_normal.csv,padj,all,22880,22880,14481
+limitations_plate_de_all_genes.csv,padj,all_plates,32192,32177,24026
+limitations_plate_de_all_genes.csv,padj,mixed_plates,27644,27644,21749
+tcga_kirc_apeglm_all_gene_survival.csv,global_fdr,all,32192,32192,12630
+tcga_kirc_enrichment_go_bp.csv,p.adjust,all,1946,1946,133
+external_survival_emtab1980.csv,external_fdr,all,23,22,13
+external_survival_emtab1980.csv,external_adjusted_fdr,all,23,22,12
+external_survival_gse29609.csv,external_fdr,all,23,21,2
+funnel_external_gene_results.csv,fdr,complete_rule | E-MTAB-1980,22,21,13
+funnel_external_gene_results.csv,fdr,complete_rule | GSE29609,22,20,2
+funnel_external_gene_results.csv,fdr,de_only | E-MTAB-1980,22,20,3
+funnel_external_gene_results.csv,fdr,de_only | GSE29609,22,16,0
+funnel_external_gene_results.csv,fdr,expression_matched_control | E-MTAB-1980,22,22,7
+funnel_external_gene_results.csv,fdr,expression_matched_control | GSE29609,22,21,0
+funnel_external_gene_results.csv,fdr,leave_out_gse40435 | E-MTAB-1980,22,21,14
+funnel_external_gene_results.csv,fdr,leave_out_gse40435 | GSE29609,22,20,3
+funnel_external_gene_results.csv,fdr,leave_out_gse53757 | E-MTAB-1980,22,21,16
+funnel_external_gene_results.csv,fdr,leave_out_gse53757 | GSE29609,22,21,2
+funnel_external_gene_results.csv,fdr,survival_only | E-MTAB-1980,22,18,11
+funnel_external_gene_results.csv,fdr,survival_only | GSE29609,22,19,3
+limitations_harmonized_cox.csv,fdr,E-MTAB-1980 | age_grade,22,22,6
+limitations_harmonized_cox.csv,fdr,E-MTAB-1980 | age_grade_t,22,22,1
+limitations_harmonized_cox.csv,fdr,E-MTAB-1980 | unadjusted,22,22,13
+limitations_harmonized_cox.csv,fdr,GSE29609 | age_grade,21,21,0
+limitations_harmonized_cox.csv,fdr,GSE29609 | age_grade_t,21,21,0
+limitations_harmonized_cox.csv,fdr,GSE29609 | unadjusted,21,21,2
+limitations_harmonized_cox.csv,fdr,TCGA-KIRC | age_grade,23,23,23
+limitations_harmonized_cox.csv,fdr,TCGA-KIRC | age_grade_t,23,23,23
+limitations_harmonized_cox.csv,fdr,TCGA-KIRC | unadjusted,23,23,23
+limitations_heterogeneity.csv,fdr,"heterogeneity of cohort-standardized coefficients; post-selection exploratory, not a pooled biological effect | age_grade",23,23,5
+limitations_heterogeneity.csv,fdr,"heterogeneity of cohort-standardized coefficients; post-selection exploratory, not a pooled biological effect | age_grade_t",23,23,6
+limitations_heterogeneity.csv,fdr,"heterogeneity of cohort-standardized coefficients; post-selection exploratory, not a pooled biological effect | unadjusted",23,23,15
+checkmate025_candidate_treatment_interactions.csv,interaction_fdr,OS | age_sex_mskcc_adjusted,23,23,0
+checkmate025_candidate_treatment_interactions.csv,interaction_fdr,OS | randomized_unadjusted,23,23,0
+checkmate025_candidate_treatment_interactions.csv,interaction_fdr,PFS | age_sex_mskcc_adjusted,23,23,0
+checkmate025_candidate_treatment_interactions.csv,interaction_fdr,PFS | randomized_unadjusted,23,23,0
+r4_external_gse29609_genes.csv,fdr_bh,age_grade,23,21,0
+r4_external_gse29609_genes.csv,fdr_bh,age_grade_t,23,21,0
+r4_external_gse29609_genes.csv,fdr_bh,unadjusted,23,21,2
+r4_external_gse29609_heterogeneity.csv,fdr_as_deposited,age_grade,23,23,5
+r4_external_gse29609_heterogeneity.csv,fdr_as_deposited,age_grade_t,23,23,6
+r4_external_gse29609_heterogeneity.csv,fdr_as_deposited,unadjusted,23,23,15
+r4_external_gse29609_heterogeneity.csv,fdr_sign_reversed,age_grade,23,23,0
+r4_external_gse29609_heterogeneity.csv,fdr_sign_reversed,age_grade_t,23,23,0
+r4_external_gse29609_heterogeneity.csv,fdr_sign_reversed,unadjusted,23,23,0

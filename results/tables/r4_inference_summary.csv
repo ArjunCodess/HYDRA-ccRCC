@@ -1,0 +1,18 @@
+family,contrasts,nominal_p_below_05,holm_p_below_05,interval_excludes_zero,interval_and_p_disagree,min_raw_p,min_holm_p
+endpoints_dss,12,8,4,9,1,5.99940006e-4,0.007199280072
+endpoints_full_cohort_os,12,5,3,5,0,9.9990001e-5,0.001199880012
+endpoints_m0_os,32,7,3,7,0,7.99920008e-4,0.02559744026
+endpoints_pfi,12,5,3,5,0,1.99980002e-4,0.002399760024
+external14,14,6,1,6,0,0.001399860014,0.0195980402
+metrics_external_cptac3,12,2,0,1,1,0.04209579042,0.5051494851
+metrics_external_dartmouth,12,3,0,5,2,0.009599040096,0.1151884812
+metrics_external_emtab1980,12,0,0,5,5,0.050494950500000003,0.6059394061
+metrics_tcga,30,9,2,9,0,2.99970003e-4,0.00899910009
+nulls_lists_22,36,9,3,NA,NA,9.9990001e-5,0.003599640036
+nulls_lists_23,36,9,2,NA,NA,1.99980002e-4,0.007199280072
+nulls_panel_paired,3,2,2,2,0,2.99970003e-4,8.99910009e-4
+nulls_random_panels,6,2,0,NA,NA,0.009900990099,0.05940594059
+recaeu_single,1,0,0,0,0,0.6472352765,0.6472352765
+refit,12,1,0,4,3,0.04590818363,0.5508982036
+all_families,242,68,23,58,12,9.9990001e-5,8.99910009e-4
+untested_contrasts (no family),84,NA,NA,36,NA,NA,NA

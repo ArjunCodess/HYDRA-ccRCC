@@ -1,0 +1,18 @@
+## Amendment 2026-12-24: WP7 `inference` open parameters
+
+Written before any WP7 p-value or adjusted value was computed. Seen before writing: every Round 3 and Round 4 estimate and interval, the WP1 plus-one tail probabilities, the two RECA-EU null-centred p-values of WP6, and the structure of the saved prediction files. All of this is retrospective and exploratory. Adjustment does not restore confirmatory status, and every cohort except CPTAC-3 and RECA-EU had been inspected before Round 3.
+
+1. **Level and method.** Holm step-down, two-sided, family-wise level 0.05 within each family. No adjustment across families.
+2. **Test for patient-bootstrap contrasts.** p = (1 + #{b: |d*_b - d| >= |d|}) / (B + 1), where d is the point estimate and d*_b a paired patient-bootstrap replicate (the WP6 definition). B = 10,000. Predictions and locked scores stay fixed, so tests are conditional on the saved fits. Censoring weights (Brier, Uno's C, AUC) are re-estimated in every draw. A non-finite replicate is dropped and counted; more than 1% stops the run.
+3. **Test for refit contrasts (WP4).** No new refits. The 500 saved draws are used: p = (1 + #{b: |boot_b - apparent| >= |estimate|}) / 501, the null-centred form of the location-shifted interval. The out-of-bag range and apparent values are not tested.
+4. **Test for null comparisons (WP1 lists and panels).** The stored plus-one tail probability in the direction the source package defined (upper tail for gene lists, better tail for panels), one-sided, unchanged.
+5. **Seeds.** Stream seed = 2026122307 + 7,000,000 + s, so that no WP7 seed equals a package seed, a WP5 permutation seed (2026122306, 2026122307) or a WP6 simulation cohort seed. s: 1 GSE29609, 2 E-MTAB-1980, 3 CPTAC-3, 4 Dartmouth D1, 5 Dartmouth D2, 8 TCGA full cohort, 9 TCGA M0, 10 TCGA DSS, 11 TCGA PFI. Contrasts on the same patients share draws. RNG: R default (Mersenne-Twister, inversion, rejection).
+6. **Families.** One family per package, cohort and endpoint, holding every tested contrast, metric and horizon in it, except where the specification defines the family.
+   - `external14`: delta C of the 14 Round 3 transfer cells (as specified, across cohorts).
+   - `endpoints_full_cohort_os`, `endpoints_m0_os`, `endpoints_dss`, `endpoints_pfi`: every non-suppressed delta C and delta Brier row of the WP3 paired table for that analysis. The curated-OS-time rows are a sensitivity and are outside.
+   - `metrics_tcga`: Uno's C and AUC at 1, 3 and 5 years, each arm minus clinical (WP2).
+   - `metrics_external_emtab1980`, `metrics_external_cptac3`, `metrics_external_dartmouth`: augmented minus clinical Uno's C and AUC at supported horizons. WP2's external Harrell C rows repeat `external14` and are not tested again.
+   - `refit`: the Harrell-corrected, .632 and .632+ estimates, both arms, C and Brier (WP4).
+   - `nulls_lists_22`, `nulls_lists_23`: uniform and matched rows of the 22-gene and 23-gene lists (WP1). Excluding-observed and nearest-statistic schemes are outside.
+   - `nulls_random_panels`: the six panel summary rows. `nulls_panel_paired`: the three paired panel contrasts, retested here with s = 8.
+7. **Outside families.** RECA-EU (its own contrast, p as stored by WP6, not recomputed; it may share patients with GSE40435); Round 3 baseline contrasts (not a family named by the specification, and their baseline predictions were not saved); Round 3 60-draw refit rows (superseded by the 500-draw extension); levels, within-fold and other sensitivities, calibration, cumulative incidence, reordering permutation reference, orientation diagnostics and simulations (descriptive). Gene-level FDR families are counted and left unchanged.

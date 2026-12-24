@@ -1,0 +1,106 @@
+source_table,source_rows,inventory_entries,treatment
+r3_baselines_availability.csv,12,0,none: field availability counts
+r3_baselines_consistency.csv,3,0,none: reproduction checks
+r3_baselines_fold_audit.csv,600,0,none: fit audit
+r3_baselines_models.csv,6,0,none: model definitions
+r3_baselines_paired.csv,42,84,delta C and delta Brier of every row
+r3_baselines_provenance.csv,32,0,none: provenance
+r3_baselines_published_scores.csv,3,0,none: score availability
+r3_baselines_repeat_metrics.csv,240,0,none: per-repeat values summarised in r3_baselines_summary
+r3_baselines_summary.csv,24,48,C and Brier of every arm
+r3_external_cptac3_flow.csv,1,0,none: sample flow
+r3_external_dartmouth_flow.csv,1,0,none: sample flow
+r3_external_flow.csv,14,0,none: sample flow and score hashes
+r3_external_gse29609_channels.csv,12,0,none: file-level channel diagnostics
+r3_external_harmonization_diagnostics.csv,14,0,none: distribution diagnostics without uncertainty
+r3_external_metrics.csv,42,42,all rows
+r3_external_orientation.csv,13,4,rows with an interval; the others are point diagnostics or decisions
+r3_external_r2_replication_check.csv,2,0,none: reproduction check
+r3_external_search_log.csv,69,0,none: accession search log
+r3_external_variants.csv,3,0,none: variant definitions
+r3_full_refit_arms.csv,6,0,none: arm means without uncertainty
+r3_full_refit_draws.csv,61,0,none: per-draw values
+r3_full_refit_selection.csv,28,0,none: selection counts without uncertainty
+r3_full_refit_summary.csv,20,20,"all rows, marked superseded"
+r4_endpoints_consistency.csv,3,0,none: reproduction checks
+r4_endpoints_cumulative_incidence.csv,110,110,all rows
+r4_endpoints_definitions.csv,53,0,none: endpoint definitions
+r4_endpoints_flow.csv,24,0,none: patient flow
+r4_endpoints_fold_audit.csv,600,0,none: fit audit
+r4_endpoints_hydra_selection.csv,37,0,none: selection counts
+r4_endpoints_metrics.csv,32,48,all rows
+r4_endpoints_missingness.csv,5,0,none: missingness counts
+r4_endpoints_os_reconciliation.csv,3,0,none: data reconciliation
+r4_endpoints_paired.csv,60,88,delta C of every row and delta Brier of OS rows
+r4_endpoints_provenance.csv,46,0,none: provenance
+r4_endpoints_repeat_metrics.csv,300,0,none: per-repeat values summarised in r4_endpoints_metrics
+r4_endpoints_runtime.csv,14,0,none: runtime
+r4_endpoints_source.csv,1,0,none: source record
+r4_endpoints_status_crosstab.csv,20,0,none: counts
+r4_external_cptac3_inputs.csv,1,0,none: cohort description
+r4_external_cptac3_precision.csv,7,7,all rows
+r4_external_gse29609_direction_counts.csv,25,0,none: direction counts without uncertainty
+r4_external_gse29609_funnel_comparisons.csv,10,10,all rows
+r4_external_gse29609_genes.csv,69,0,"none: gene-level family, counted in r4_inference_fdr_families"
+r4_external_gse29609_heterogeneity.csv,69,0,"none: gene-level family, counted in r4_inference_fdr_families"
+r4_external_gse29609_reproduction_checks.csv,9,0,none: reproduction checks
+r4_external_provenance.csv,57,0,none: provenance
+r4_external_recaeu_flow.csv,2,0,none: sample flow
+r4_external_recaeu_metrics.csv,6,6,all rows
+r4_external_reconciliation.csv,42,0,none: reproduction of the r3_external_metrics cells
+r4_external_reconciliation_summary.csv,1,0,none: reproduction summary
+r4_external_runtime.csv,6,0,none: runtime
+r4_external_search_log.csv,442,0,none: accession search log
+r4_external_simulation_assumptions.csv,10,0,none: assumptions
+r4_external_simulation_calibration.csv,4,0,none: simulation calibration
+r4_external_simulation_power.csv,16,16,all rows
+r4_metrics_calibration_curve.csv,606,6,"one entry per curve, covering all grid points"
+r4_metrics_calibration_distribution.csv,120,0,none: predicted-risk distribution counts
+r4_metrics_external.csv,98,198,"all rows, including suppressed ones"
+r4_metrics_provenance.csv,62,0,none: provenance
+r4_metrics_reproduction.csv,28,0,none: reproduction checks
+r4_metrics_slopes.csv,34,34,all rows
+r4_metrics_support.csv,45,0,none: risk sets and weights
+r4_metrics_tcga_repeat.csv,720,0,none: per-repeat values summarised in r4_metrics_tcga_summary
+r4_metrics_tcga_summary.csv,66,121,level and change of every row
+r4_nulls_determinism.csv,14,0,none: determinism checks
+r4_nulls_external_gene_associations.csv,21622,0,none: per-gene Cox inputs to the list nulls; no multiplicity family of their own
+r4_nulls_gene_correlation.csv,32,32,all rows
+r4_nulls_matching_balance.csv,80,0,none: covariate balance
+r4_nulls_matching_relaxation.csv,270,0,none: matching record
+r4_nulls_panel_compute.csv,21,0,none: compute record
+r4_nulls_panel_draws.csv,104,0,none: per-panel values summarised in r4_nulls_panel_summary
+r4_nulls_panel_folds.csv,50,0,none: per-fold diagnostics
+r4_nulls_panel_paired_bootstrap.csv,3,3,all rows
+r4_nulls_panel_pilot.csv,13,0,none: timing pilot
+r4_nulls_panel_reproduction.csv,3,0,none: reproduction check
+r4_nulls_panel_summary.csv,6,6,all rows
+r4_nulls_pool_flow.csv,10,0,none: pool flow
+r4_nulls_reference_histogram.csv,3823,0,none: null histograms behind r4_nulls_reference_summary
+r4_nulls_reference_summary.csv,144,144,all rows
+r4_nulls_reproduction_checks.csv,11,0,none: reproduction checks
+r4_nulls_run_info.csv,65,0,none: provenance
+r4_refit_arms.csv,6,0,none: arm means with Monte Carlo SE only
+r4_refit_convergence.csv,80,0,none: the r4_refit_summary estimands on draw prefixes (convergence diagnostic)
+r4_refit_draws.csv,501,0,none: per-draw values
+r4_refit_fault_check.csv,8,0,none: reproduction check
+r4_refit_launches.csv,4,0,none: run record
+r4_refit_prefix_check.csv,61,0,none: reproduction check
+r4_refit_prefix_tables.csv,4,0,none: reproduction check
+r4_refit_provenance.csv,50,0,none: provenance
+r4_refit_rerun_check.csv,20,0,none: reproduction check
+r4_refit_selection.csv,1163,0,"none: gene selection frequencies (descriptive, gene level)"
+r4_refit_stability.csv,120,30,500-draw rows; earlier prefixes are convergence diagnostics
+r4_refit_summary.csv,20,20,all rows
+r4_refit_validity.csv,16,0,none: valid draw counts
+r4_reordering_acceptance.csv,6,0,none: acceptance checks
+r4_reordering_distribution.csv,42,42,all rows
+r4_reordering_fallback.csv,2,0,none: fallback counts
+r4_reordering_gene_recurrence.csv,24,0,none: descriptive recurrence shares without uncertainty
+r4_reordering_participation.csv,14,0,none: descriptive participation rates without uncertainty
+r4_reordering_permutation.csv,14,14,all rows
+r4_reordering_provenance.csv,13,0,none: provenance
+r4_reordering_reconciliation.csv,1500,0,none: reproduction check
+r4_reordering_runtime.csv,3,0,none: runtime
+r4_reordering_summary.csv,62,0,none: descriptive pair summaries without uncertainty
+r4_reordering_totals.csv,18,0,none: pair counts
