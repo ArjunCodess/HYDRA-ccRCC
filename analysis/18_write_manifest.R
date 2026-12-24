@@ -71,6 +71,7 @@ files <- c(files, "README.md", "protocol.md", "plan.md", "run_pipeline.ps1", "bu
            "paper/figures/hydra_evidence_overview.pdf")
 files <- files[file.exists(files) & !dir.exists(files)]
 files <- c(files, list.files("paper", pattern = "\\.(tex|bib|csv|pdf|svg)$", full.names = TRUE),
+           list.files("paper/blind", pattern = "\\.tex$", full.names = TRUE),
            "environment/review_figures_sessionInfo.txt", "environment/review_tool_versions.txt")
 files <- c(files, "environment/limitations_sensitivity_sessionInfo.txt",
            "environment/normalization_correction_sessionInfo.txt", "environment/plate_sensitivity_sessionInfo.txt",

@@ -80,9 +80,10 @@ Install the new version into `environment/R-library`, update `environment/packag
 | Hash-locked `pip install` in a new virtualenv | installed; a tampered hash was rejected; installed `pypdf` files equal the pinned wheel |
 | Workflow | parsed as YAML; `actionlint` 1.7.7 reported nothing (shellcheck and pyflakes passes off) |
 
+Hosted CI: The `verify` and `r-tests` workflows passed on Ubuntu 24.04 and Windows Server 2025 at commit `0397b06`; later edits are covered by the CI run of their own commit (see Actions).
+
 Not validated:
 
-- **Hosted CI.** The workflow has not run on GitHub.
 - **Linux.** No restore or test run on Linux.
 - **A second Windows machine.** The restores ran on the machine that holds the working library, into empty libraries with their own renv cache.
 

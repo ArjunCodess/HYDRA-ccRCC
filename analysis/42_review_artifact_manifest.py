@@ -116,7 +116,10 @@ maintained |= {"paper/figures/hydra_evidence_overview.pdf", "paper/main.pdf", "p
                "paper/r3_table_estimands.tex", "paper/r3_table_baselines.tex", "paper/r3_table_orientation.tex",
                "paper/r4_macros.tex", "paper/r4_results.tex", "paper/r4_transfer_figure.tex",
                "paper/r4_table_estimands.tex", "paper/r4_table_specificity.tex",
+               "paper/final_macros.tex", "paper/final_table_scorecard.tex", "paper/final_funnel_figure.tex",
+               "paper/chil_main.pdf", "paper/workshop.pdf",
                "results/tables/review_artifact_sources.csv", "results/tables/review_artifact_coverage.txt"}
+maintained |= {path.relative_to(ROOT).as_posix() for path in (ROOT / "paper/blind").glob("*.tex")}
 missing = sorted(maintained - set(producers))
 assert not missing, "Maintained artifacts lack a producer in the verified map: " + "; ".join(missing)
 

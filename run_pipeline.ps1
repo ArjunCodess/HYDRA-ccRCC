@@ -293,9 +293,15 @@ $steps += @(
 if (Test-Path -LiteralPath "analysis/paper_round4.py") {
   $steps += "analysis/paper_round4.py"
 }
+# Macros, tables and blinded copies of the conference versions, built by build_paper.ps1 -Target chil,
+# workshop or all; analysis/blind_figures.R redraws their figures and runs after stage 40.
+if (Test-Path -LiteralPath "analysis/paper_final.py") {
+  $steps += "analysis/paper_final.py"
+}
 $steps += @(
   "analysis/39_candidate_ledger.R",
   "analysis/40_review_figures.R",
+  "analysis/blind_figures.R",
   "analysis/45_evidence_overview.py",
   "analysis/30_update_readme.R",
   "analysis/tests/test_candidate_ledger.R",
